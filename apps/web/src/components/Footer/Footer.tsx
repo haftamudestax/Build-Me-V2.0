@@ -24,7 +24,7 @@ export function Footer() {
           </div>
 
           <div className="flex min-w-0 items-center">
-            {featureFlags.footer && <AboutLink />}
+            {!featureFlags.footer && <AboutLink />}
           </div>
 
           <div className="flex min-w-0 flex-1 items-center justify-end">
@@ -34,7 +34,7 @@ export function Footer() {
       </div>
 
       <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8 lg:px-10">
-        {featureFlags.footer && <LegalLinks />}
+        {!featureFlags.footer && <LegalLinks />}
       </div>
     </footer>
   );

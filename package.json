@@ -47,9 +47,11 @@
       "follow-redirects": "1.16.2",
        "qs": "6.17.0",
       "esbuild": "0.28.1",
-      "minimatch": "11.0.1",
       "vitest": "4.1.12",
-      "@vitest/mocker": "4.1.12"
+      "@vitest/mocker": "4.1.12",
+      "cross-spawn": "^7.1.0",
+      "minimatch": "^11.0.8",
+      "ws": "^8.23.0"
     }
   },
   "devDependencies": {
