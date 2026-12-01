@@ -7,7 +7,7 @@ const items = [
     icon: BookOpen,
   },
   {
-    label: "Client Reviews",
+    label: "Services",
     icon: Star,
   },
   {

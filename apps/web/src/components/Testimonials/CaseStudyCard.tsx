@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useState } from "react";
 
 import {
   Box,
@@ -13,11 +13,6 @@ import {
 
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import CloseIcon from "@mui/icons-material/Close";
-import ContentCopyIcon from "@mui/icons-material/ContentCopy";
-import FacebookIcon from "@mui/icons-material/Facebook";
-import LinkedInIcon from "@mui/icons-material/LinkedIn";
-import WhatsAppIcon from "@mui/icons-material/WhatsApp";
-import XIcon from "@mui/icons-material/X";
 
 import {
   openWorkWithMe,
@@ -33,15 +28,6 @@ interface CaseStudyCardProps {
 interface CaseStudyItemProps {
   service: CaseStudy;
 }
-
-interface ShareLink {
-  label: string;
-  href: string;
-  icon: ReactNode;
-  external: boolean;
-}
-
-type CopyState = "idle" | "copied" | "failed";
 
 const caseStudyPaths: Record<string, WorkWithMePath> = {
   "deliver-project": "delivery",
@@ -75,53 +61,11 @@ const primaryButtonSx = {
   },
 } as const;
 
-const squareButtonSx = {
-  width: 44,
-  height: 44,
-  border: 1,
-  borderColor: creamBorder,
-  borderRadius: 0.5,
-  color: "#111318",
-  "&:hover": { bgcolor: cream, borderColor: "var(--color-light-yellow)" },
-} as const;
-
-function getShareUrl(id: string): string {
-  const { origin, pathname } = window.location;
-
-  return `${origin}${pathname}#case-study-${id}`;
-}
-
-function buildShareLinks(title: string, url: string): ShareLink[] {
-  const encodedUrl = encodeURIComponent(url);
-  const encodedTitle = encodeURIComponent(title);
-
-  return [
-    {
-      label: "Share on X",
-      href: `https://twitter.com/intent/tweet?text=${encodedTitle}&url=${encodedUrl}`,
-      icon: <XIcon fontSize="small" />,
-      external: true,
-    },
-    {
-      label: "Share on Facebook",
-      href: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`,
-      icon: <FacebookIcon fontSize="small" />,
-      external: true,
-    },
-    {
-      label: "Share on LinkedIn",
-      href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`,
-      icon: <LinkedInIcon fontSize="small" />,
-      external: true,
-    },
-    {
-      label: "Share on WhatsApp",
-      href: `https://wa.me/?text=${encodedTitle}%20${encodedUrl}`,
-      icon: <WhatsAppIcon fontSize="small" />,
-      external: true,
-    },
-  ];
-}
+const STORY_SECTIONS = [
+  { key: "challenge", heading: "The Challenge" },
+  { key: "solution", heading: "How We Solved It" },
+  { key: "outcome", heading: "What Changed" },
+] as const;
 
 function StoryHeader({ study }: { study: CaseStudy }) {
   return (
@@ -139,10 +83,9 @@ function StoryHeader({ study }: { study: CaseStudy }) {
           color: "#111318",
           fontSize: "1.125rem",
           fontWeight: 800,
-          "& svg": { fontSize: 28 },
         }}
       >
-        {study.badge ?? study.icon}
+        {study.badge}
       </Box>
 
       <Box sx={{ minWidth: 0 }}>
@@ -164,7 +107,13 @@ function StoryHeader({ study }: { study: CaseStudy }) {
   );
 }
 
-function TagList({ tags, uppercase }: { tags: string[]; uppercase?: boolean }) {
+function TagList({
+  tags,
+  uppercase,
+}: {
+  tags: readonly string[];
+  uppercase?: boolean;
+}) {
   return (
     <Box
       component="ul"
@@ -202,26 +151,11 @@ function TagList({ tags, uppercase }: { tags: string[]; uppercase?: boolean }) {
 }
 
 function CaseStudyItem({ service }: CaseStudyItemProps) {
-  // A shared link (#case-study-<id>) opens that story straight away.
-  const [open, setOpen] = useState<boolean>(
-    () =>
-      typeof window !== "undefined" &&
-      window.location.hash === `#case-study-${service.id}`,
-  );
-  const [copyState, setCopyState] = useState<CopyState>("idle");
-
-  useEffect(() => {
-    if (copyState === "idle") return;
-
-    const timer = setTimeout(() => setCopyState("idle"), 2000);
-
-    return () => clearTimeout(timer);
-  }, [copyState]);
+  const [open, setOpen] = useState(false);
 
   const path = caseStudyPaths[service.id];
   const titleId = `case-study-dialog-${service.id}`;
-  const shareUrl = open ? getShareUrl(service.id) : "";
-  const shareLinks = open ? buildShareLinks(service.title, shareUrl) : [];
+  const [mainResult] = service.results;
 
   const handleOpen = (): void => {
     setOpen(true);
@@ -238,29 +172,10 @@ function CaseStudyItem({ service }: CaseStudyItemProps) {
     openWorkWithMe(path);
   };
 
-  const handleCopy = async (): Promise<void> => {
-    try {
-      await navigator.clipboard.writeText(shareUrl);
-      setCopyState("copied");
-    } catch {
-      setCopyState("failed");
-    }
-  };
-
-  const copyLabel =
-    copyState === "copied"
-      ? "Link copied"
-      : copyState === "failed"
-        ? "Copy failed"
-        : "Copy Link";
-
-  const hasResults = Boolean(service.results?.length);
-
   return (
     <>
       <Box
         component="article"
-        id={`case-study-${service.id}`}
         data-testid="case-study-card"
         sx={{
           display: "flex",
@@ -286,54 +201,61 @@ function CaseStudyItem({ service }: CaseStudyItemProps) {
           },
         }}
       >
+        {/* 1. Who the story is about */}
         <StoryHeader study={service} />
 
+        {/* 2. Three labels */}
         <TagList tags={service.tags} uppercase />
 
+        {/* 3. Title: one line */}
         <Typography
           component="h3"
+          noWrap
+          title={service.title}
           sx={{
-            fontSize: "1.25rem",
+            fontSize: "1.125rem",
             fontWeight: 800,
-            lineHeight: 1.3,
+            lineHeight: 1.4,
             color: "#111318",
           }}
         >
           {service.title}
         </Typography>
 
+        {/* 4. Subtitle: two lines */}
         <Typography
           component="p"
           variant="body2"
           sx={{
             color: "#30343B",
             lineHeight: 1.7,
+            // Two lines tall even when the text is shorter, so cards align.
+            minHeight: "3.4em",
             display: "-webkit-box",
-            WebkitLineClamp: 3,
+            WebkitLineClamp: 2,
             WebkitBoxOrient: "vertical",
             overflow: "hidden",
           }}
         >
-          {service.summary}
+          {service.subtitle}
         </Typography>
 
-        {service.highlight && (
-          <Box
-            sx={{
-              px: 2,
-              py: 1.25,
-              bgcolor: cream,
-              color: "#111318",
-              textAlign: "center",
-              fontSize: "0.8125rem",
-              fontWeight: 800,
-              letterSpacing: "0.03em",
-              textTransform: "uppercase",
-            }}
-          >
-            {service.highlight}
-          </Box>
-        )}
+        {/* 5. One short, quantified result */}
+        <Box
+          sx={{
+            px: 2,
+            py: 1.25,
+            bgcolor: cream,
+            color: "#111318",
+            textAlign: "center",
+            fontSize: "0.8125rem",
+            fontWeight: 800,
+            letterSpacing: "0.03em",
+            textTransform: "uppercase",
+          }}
+        >
+          {mainResult.value} {mainResult.label}
+        </Box>
 
         <Button
           type="button"
@@ -392,10 +314,21 @@ function CaseStudyItem({ service }: CaseStudyItemProps) {
           <Box sx={{ display: "flex", flexDirection: "column", gap: 2.5 }}>
             <StoryHeader study={service} />
 
+            <Typography
+              component="p"
+              sx={{
+                fontSize: "1.0625rem",
+                fontWeight: 800,
+                color: "var(--color-dark-yellow)",
+              }}
+            >
+              {service.headline}
+            </Typography>
+
             <TagList tags={service.tags} />
 
-            {service.sections.map((section) => (
-              <Box key={section.heading}>
+            {STORY_SECTIONS.map(({ key, heading }) => (
+              <Box key={key}>
                 <Typography
                   component="h3"
                   sx={{
@@ -405,7 +338,7 @@ function CaseStudyItem({ service }: CaseStudyItemProps) {
                     mb: 0.5,
                   }}
                 >
-                  {section.heading}
+                  {heading}
                 </Typography>
                 <Typography
                   component="p"
@@ -415,129 +348,59 @@ function CaseStudyItem({ service }: CaseStudyItemProps) {
                     overflowWrap: "anywhere",
                   }}
                 >
-                  {section.body}
+                  {service[key]}
                 </Typography>
               </Box>
             ))}
-
-            {hasResults && (
-              <Box>
-                <Typography
-                  component="h3"
-                  sx={{
-                    fontSize: "1.0625rem",
-                    fontWeight: 800,
-                    color: "#111318",
-                    mb: 1.5,
-                  }}
-                >
-                  Key Results
-                </Typography>
-
-                <Box
-                  sx={{
-                    display: "grid",
-                    gridTemplateColumns: {
-                      xs: "1fr",
-                      sm: "repeat(auto-fit, minmax(150px, 1fr))",
-                    },
-                    gap: 2,
-                  }}
-                >
-                  {service.results?.map((result) => (
-                    <Box
-                      key={result.label}
-                      sx={{ bgcolor: cream, p: 2.5, textAlign: "center" }}
-                    >
-                      <Typography
-                        component="p"
-                        sx={{
-                          color: "var(--color-dark-yellow)",
-                          fontSize: "1.75rem",
-                          fontWeight: 800,
-                          lineHeight: 1.2,
-                        }}
-                      >
-                        {result.value}
-                      </Typography>
-                      <Typography
-                        component="p"
-                        variant="body2"
-                        sx={{ color: "#111318" }}
-                      >
-                        {result.label}
-                      </Typography>
-                    </Box>
-                  ))}
-                </Box>
-              </Box>
-            )}
-
-            <Box
-              component="hr"
-              sx={{ m: 0, border: 0, borderTop: 1, borderColor: creamBorder }}
-            />
 
             <Box>
               <Typography
                 component="h3"
                 sx={{
-                  fontSize: "1rem",
+                  fontSize: "1.0625rem",
                   fontWeight: 800,
-                  letterSpacing: "0.02em",
-                  textTransform: "uppercase",
                   color: "#111318",
                   mb: 1.5,
                 }}
               >
-                Share this story
+                Key Results
               </Typography>
 
               <Box
                 sx={{
-                  display: "flex",
-                  flexWrap: "wrap",
-                  alignItems: "center",
-                  justifyContent: "space-between",
+                  display: "grid",
+                  gridTemplateColumns: {
+                    xs: "1fr",
+                    sm: "repeat(3, minmax(0, 1fr))",
+                  },
                   gap: 2,
                 }}
               >
-                <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1.5 }}>
-                  {shareLinks.map((link) => (
-                    <IconButton
-                      key={link.label}
-                      component="a"
-                      href={link.href}
-                      aria-label={link.label}
-                      {...(link.external
-                        ? { target: "_blank", rel: "noopener noreferrer" }
-                        : {})}
-                      sx={squareButtonSx}
+                {service.results.map((result) => (
+                  <Box
+                    key={result.label}
+                    sx={{ bgcolor: cream, p: 2.5, textAlign: "center" }}
+                  >
+                    <Typography
+                      component="p"
+                      sx={{
+                        color: "var(--color-dark-yellow)",
+                        fontSize: "1.75rem",
+                        fontWeight: 800,
+                        lineHeight: 1.2,
+                      }}
                     >
-                      {link.icon}
-                    </IconButton>
-                  ))}
-                </Box>
-
-                <Button
-                  type="button"
-                  variant="outlined"
-                  onClick={handleCopy}
-                  startIcon={<ContentCopyIcon fontSize="small" />}
-                  sx={{
-                    textTransform: "none",
-                    fontWeight: 700,
-                    color: "#111318",
-                    borderColor: creamBorder,
-                    borderRadius: 0.5,
-                    "&:hover": {
-                      bgcolor: cream,
-                      borderColor: "var(--color-light-yellow)",
-                    },
-                  }}
-                >
-                  <span aria-live="polite">{copyLabel}</span>
-                </Button>
+                      {result.value}
+                    </Typography>
+                    <Typography
+                      component="p"
+                      variant="body2"
+                      sx={{ color: "#111318" }}
+                    >
+                      {result.label}
+                    </Typography>
+                  </Box>
+                ))}
               </Box>
             </Box>
           </Box>
@@ -545,12 +408,9 @@ function CaseStudyItem({ service }: CaseStudyItemProps) {
 
         <DialogActions
           sx={{
-            display: "flex",
-            justifyContent: "space-between",
             px: 3,
             py: 2.5,
-            gap: 8,
-            flexWrap: "wrap",
+            justifyContent: "center",
           }}
         >
           {path ? (
@@ -585,27 +445,6 @@ function CaseStudyItem({ service }: CaseStudyItemProps) {
               {service.ctaLabel}
             </Button>
           )}
-
-          <Button
-            type="button"
-            variant="outlined"
-            onClick={handleClose}
-            sx={{
-              px: 3,
-              py: 1.25,
-              textTransform: "none",
-              fontWeight: 700,
-              color: "#111318",
-              borderColor: creamBorder,
-              borderRadius: 1,
-              "&:hover": {
-                bgcolor: cream,
-                borderColor: "var(--color-light-yellow)",
-              },
-            }}
-          >
-            Close
-          </Button>
         </DialogActions>
       </Dialog>
     </>

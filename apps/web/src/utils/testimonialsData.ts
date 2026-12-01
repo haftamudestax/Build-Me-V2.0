@@ -1,4 +1,5 @@
-export type Rating = 1 | 2 | 3 | 4 | 5;
+
+export type Rating = 1 | 2 | 3 | 4 | 4.5 | 5;
 
 export interface Testimonial {
   id: string;
@@ -8,6 +9,12 @@ export interface Testimonial {
   rating?: Rating;
   date?: string;
   isSample?: boolean;
+
+  // Services actually delivered or reviewed
+  serviceTypes?: string[];
+
+  // Verified, measurable outcome
+  result?: string;
 }
 
 export interface CategoryMetric {
@@ -19,6 +26,8 @@ export interface CategoryMetric {
 export const TESTIMONIALS_PER_PAGE = 4;
 
 export const RATING_VALUES: readonly Rating[] = [5, 4, 3, 2, 1];
+
+/** Temporary display fallback until genuine ratings are available. */
 export const FALLBACK_AVERAGE_RATING = 4.5;
 
 /** Only genuine, approved testimonials belong here. */
@@ -29,6 +38,14 @@ export const testimonials: Testimonial[] = [
     role: "Former Microverse peer",
     quote:
       "Desta is an excellent software developer, and it has always been a pleasure to work with him. We pair-programmed extensively together while enrolled at a software development program, Microverse, and in that time his professionalism and technical skills blew me away. He writes clean, DRY code, and he gives attention to details. He's so approachable and easy to talk to. Collaborating with him left me with the feeling that we've known each other for years. He's the perfect match if you need a full-stack developer.",
+
+    serviceTypes: [
+    "Full-Stack Dev",
+    "Collaboration",
+    "Code Pairing",
+  ],
+    rating: 4.5,
+    result: "5 Verified Collaboration",
   },
 ];
 
@@ -43,9 +60,9 @@ export interface ReviewSummaryData {
 }
 
 export const DEFAULT_CATEGORIES: CategoryMetric[] = [
-  { key: "technicalExpertise", label: "On-Time Delivery", score: 4.5 },
+  { key: "technicalExpertise", label: "Technical Expertise", score: 4.5 },
   { key: "reliability", label: "Reliability", score: 4.5 },
-  { key: "collaboration", label: "Communication & Transparency", score: 4.5 },
+  { key: "collaboration", label: "Communication", score: 4.5 },
   { key: "qualityOfWork", label: "Quality of Work", score: 4.5 },
 ];
 
@@ -55,6 +72,7 @@ export function summarizeReviews(items: Testimonial[]): ReviewSummaryData {
     2: 0,
     3: 0,
     4: 0,
+    4.5:0,
     5: 0,
   };
 
@@ -70,9 +88,9 @@ export function summarizeReviews(items: Testimonial[]): ReviewSummaryData {
   }
 
   const average =
-  ratedCount === 0
-    ? FALLBACK_AVERAGE_RATING
-    : Math.round((totalRating / ratedCount) * 10) / 10;
+    ratedCount === 0
+      ? FALLBACK_AVERAGE_RATING
+      : Math.round((totalRating / ratedCount) * 10) / 10;
 
   return {
     count: items.length,
@@ -81,9 +99,9 @@ export function summarizeReviews(items: Testimonial[]): ReviewSummaryData {
     distribution,
     categories: DEFAULT_CATEGORIES,
     displayReviewText: `${items.length} ${
-    items.length === 1 ? "Review" : "Reviews"
-  }`,
-    displayCustomerText: "10+ Customers",
+      items.length === 1 ? "Review" : "Reviews"
+    }`,
+    displayCustomerText: undefined,
   };
 }
 

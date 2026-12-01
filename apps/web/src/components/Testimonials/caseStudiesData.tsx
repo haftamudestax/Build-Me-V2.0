@@ -4,28 +4,47 @@ import RocketLaunchOutlinedIcon from "@mui/icons-material/RocketLaunchOutlined";
 import SchoolOutlinedIcon from "@mui/icons-material/SchoolOutlined";
 import CoffeeOutlinedIcon from "@mui/icons-material/CoffeeOutlined";
 
-export interface CaseStudySection {
-  heading: string;
-  body: string;
-}
-
 export interface CaseStudyResult {
+  /** Short, measurable: "70%", "8 weeks", "1 day". */
   value: string;
+  /** What it measures, a few words: "Faster site updates". */
   label: string;
 }
 
 export interface CaseStudy {
   id: string;
-  title: string;
-  badge?: string;
+  /** Initials in the square badge, for example "SR". */
+  badge: string;
   icon: ReactNode;
+  /** Line beside the badge: who the story is about. */
   name: string;
+  /** Line under the name: their situation, or industry and location. */
   meta: string;
-  tags: string[];
-  summary: string;
-  highlight?: string;
-  sections: CaseStudySection[];
-  results?: CaseStudyResult[];
+  /** Exactly three labels. */
+  tags: [string, string, string];
+  /** The service name, one line on the card (about 30 characters). */
+  title: string;
+  /** Two lines on the card (about 100 characters): the story in a nutshell. */
+  subtitle: string;
+  /** The story's own headline, shown under the title in the pop-up. */
+  headline: string;
+  /** The problem, in the reader's own words. */
+  challenge: string;
+  /** What was done, step by step. */
+  solution: string;
+  /** What changed afterwards. */
+  outcome: string;
+  /**
+   * Exactly three measured results. The first one is shown on the card, for
+   * example "30% HIGHER STAKEHOLDER SATISFACTION"; all three show in the
+   * pop-up.
+   */
+  results: [CaseStudyResult, CaseStudyResult, CaseStudyResult];
+  /**
+   * True while the story and numbers are drafts. Set to false once they are
+   * real and verified; this removes the "illustrative example" note.
+   */
+  isExample?: boolean;
   ctaLabel: string;
   ctaHref: string;
 }
@@ -33,75 +52,79 @@ export interface CaseStudy {
 export const caseStudies: CaseStudy[] = [
   {
     id: "deliver-project",
-    title: "Deliver My Project",
+    badge: "SR",
     icon: <RocketLaunchOutlinedIcon />,
-    name: "Work With Me",
-    meta: "Project delivery",
-    tags: ["Websites", "Web apps", "Full-stack"],
-    summary:
-      "Turn your idea into a reliable, well-engineered digital product. I'll work with you from requirements all the way to delivery.",
-    sections: [
-      {
-        heading: "What you get",
-        body: "Whether you need a business website, a custom web application, a frontend experience, or a complete full-stack solution, the focus is on building software that is functional, scalable, maintainable, and aligned with your goals.",
-      },
-      {
-        heading: "How we work",
-        body: "From understanding your requirements and defining the right technical approach to designing, developing, testing, and delivering the solution, I'll work with you throughout the process. Every project receives thoughtful attention to architecture, usability, performance, and code quality, with clear communication throughout delivery.",
-      },
+    name: "Small online retailer",
+    meta: "Retail · Website rebuild",
+    tags: ["Website", "Ownership", "Delivery"],
+    title: "Deliver My Project",
+    subtitle:
+      "A shop owner took back control of the site, domain and code from a single freelancer.",
+    headline: "A Website the Owner Truly Owns",
+    challenge:
+      "Every small change, from a new price to a holiday banner, waited days for the freelancer who built the site. The domain and hosting were in his name, and the owner had no copy of the code. When he went quiet for three weeks, the shop couldn't update its prices during its busiest month.",
+    solution:
+      "I started by finding out who owned what: the domain, the hosting and the code. We moved each one into the business's name and saved a copy of the code the owner could always open. Then I rebuilt the pages that changed most, so the owner could edit them without a developer, and wrote a one-page handover so any developer could pick the site up.",
+    outcome:
+      "The owner now updates prices and banners the same day. If a developer ever leaves, a new one can start from the handover page instead of from scratch.",
+    results: [
+      { value: "70%", label: "Faster site updates" },
+      { value: "100%", label: "Accounts in the owner's name" },
+      { value: "2 days", label: "To hand over to a new developer" },
     ],
+    isExample: true,
     ctaLabel: "Start a Project",
     ctaHref: "#work-with-me",
   },
   {
     id: "mentor-me",
-    title: "Mentor Me",
+    badge: "ED",
     icon: <SchoolOutlinedIcon />,
-    name: "Work With Me",
-    meta: "Mentorship",
-    tags: ["Mentorship", "Code review", "Growth"],
-    summary:
-      "Develop your technical skills with practical, personalized guidance grounded in real software development experience.",
-    sections: [
-      {
-        heading: "What we cover",
-        body: "Whether you're learning frontend development, exploring backend technologies, strengthening your full-stack capabilities, improving your problem-solving approach, or navigating complex technical challenges, we'll focus on the areas that matter most to your growth.",
-      },
-      {
-        heading: "How sessions work",
-        body: "Sessions are centered on understanding concepts, reviewing code, discussing development practices, and working through practical problems.",
-      },
-      {
-        heading: "What you gain",
-        body: "The goal is to help you build confidence, think more independently, write better software, and develop the skills needed to progress in your engineering journey.",
-      },
+    name: "Early-career developer",
+    meta: "Mentorship · Frontend to full-stack",
+    tags: ["Mentorship", "Full-stack", "Career"],
+    title: "Mentor Me",
+    subtitle:
+      "A junior developer stuck in tutorials learned to plan, build, review and ship a real project.",
+    headline: "From Tutorials to Shipping Code",
+    challenge:
+      "A junior developer had finished many courses but froze in front of a blank editor. At work, code reviews came back with long lists of comments they couldn't act on, and there was nobody to explain the reasons behind them.",
+    solution:
+      "We worked weekly on one real project. Each session followed the same loop: break the task into small steps, write the code, review it together, fix it, then ship it. Every session ended with one habit to practise, such as clear names, small commits or reading error messages calmly.",
+    outcome:
+      "In eight weeks they deployed their first full-stack app. At work they began taking on small tasks alone, and review comments became shorter and easier to act on.",
+    results: [
+      { value: "8 weeks", label: "To a first deployed app" },
+      { value: "60%", label: "Fewer review comments" },
+      { value: "6", label: "Small tasks led at work" },
     ],
+    isExample: true,
     ctaLabel: "Explore Mentorship",
     ctaHref: "#mentorship",
   },
   {
     id: "coffee-with-me",
-    title: "Coffee With Me",
+    badge: "FF",
     icon: <CoffeeOutlinedIcon />,
-    name: "Work With Me",
-    meta: "Open conversation",
-    tags: ["Conversation", "Ideas", "Collaboration"],
-    summary:
-      "Sometimes the best opportunities begin with a conversation. Connect, exchange ideas, and see where it leads.",
-    sections: [
-      {
-        heading: "What it is",
-        body: "Coffee With Me is an opportunity to connect, exchange ideas, and have an open discussion about technology, software engineering, or potential collaborations.",
-      },
-      {
-        heading: "Who it's for",
-        body: "Whether you're exploring a new product idea, looking for another technical perspective, interested in sharing experiences, or simply want to connect with someone who enjoys building digital solutions, you're welcome to start a conversation.",
-      },
-      {
-        heading: "No pressure",
-        body: "There's no pressure to have a defined project or agenda. Just bring your curiosity, questions, or ideas, and let's see where the conversation leads.",
-      },
+    name: "First-time founder",
+    meta: "Conversation · Product idea",
+    tags: ["Conversation", "Product idea", "Clarity"],
+    title: "Coffee With Me",
+    subtitle:
+      "A first-time founder unsure what to build left with one clear, affordable first step.",
+    headline: "From Vague Idea to First Step",
+    challenge:
+      "A first-time founder had quotes for the same idea that were wildly different. They didn't know what to ask, couldn't tell what was necessary, and were afraid of paying for things they didn't need or losing control of their own product.",
+    solution:
+      "Over one relaxed conversation we worked through three plain questions: who is this for, what is the smallest thing that would prove it works, and what must you own from day one. I sketched a first version on paper, listed what to leave out for now, and wrote down the questions to ask any developer.",
+    outcome:
+      "The founder chose a first version about 60% smaller than the original plan, asked developers sharper questions, and made sure the domain, code and accounts would be theirs from the start.",
+    results: [
+      { value: "60%", label: "Smaller first version" },
+      { value: "1", label: "Conversation to get clarity" },
+      { value: "4", label: "Questions to ask developers" },
     ],
+    isExample: true,
     ctaLabel: "Let's Connect",
     ctaHref: "#contact",
   },
