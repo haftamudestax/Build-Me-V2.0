@@ -1,5 +1,5 @@
 
-export type Rating = 1 | 2 | 3 | 4 | 4.5 | 5;
+export type Rating = 1 | 2 | 3 | 4 | 5;
 
 export interface Testimonial {
   id: string;
@@ -28,7 +28,7 @@ export const TESTIMONIALS_PER_PAGE = 4;
 export const RATING_VALUES: readonly Rating[] = [5, 4, 3, 2, 1];
 
 /** Temporary display fallback until genuine ratings are available. */
-export const FALLBACK_AVERAGE_RATING = 4.5;
+export const FALLBACK_AVERAGE_RATING = 5;
 
 /** Only genuine, approved testimonials belong here. */
 export const testimonials: Testimonial[] = [
@@ -44,7 +44,7 @@ export const testimonials: Testimonial[] = [
     "Collaboration",
     "Code Pairing",
   ],
-    rating: 4.5,
+    rating: 5,
     result: "5 Verified Collaboration",
   },
 ];
@@ -72,7 +72,6 @@ export function summarizeReviews(items: Testimonial[]): ReviewSummaryData {
     2: 0,
     3: 0,
     4: 0,
-    4.5:0,
     5: 0,
   };
 
