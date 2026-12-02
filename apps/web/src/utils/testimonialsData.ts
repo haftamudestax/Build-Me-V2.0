@@ -60,10 +60,10 @@ export interface ReviewSummaryData {
 }
 
 export const DEFAULT_CATEGORIES: CategoryMetric[] = [
-  { key: "technicalExpertise", label: "Technical Expertise", score: 4.5 },
-  { key: "reliability", label: "Reliability", score: 4.5 },
-  { key: "collaboration", label: "Communication", score: 4.5 },
-  { key: "qualityOfWork", label: "Quality of Work", score: 4.5 },
+  { key: "technicalExpertise", label: "Technical Expertise", score: 5 },
+  { key: "reliability", label: "Reliability", score: 5 },
+  { key: "collaboration", label: "Communication", score: 5 },
+  { key: "qualityOfWork", label: "Quality of Work", score: 5 },
 ];
 
 export function summarizeReviews(items: Testimonial[]): ReviewSummaryData {
