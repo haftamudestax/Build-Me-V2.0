@@ -18,6 +18,7 @@ EXPECTED_EVENT_TYPES = {
     "talk_to_us.opened": "click",
     "talk_to_us.closed": "click",
     "talk_to_us.message_selected": "click",
+    "talk_to_us.step_completed": "feature_use",
 }
 
 # Only these metadata keys are kept. The website never sends names, emails or
@@ -27,9 +28,12 @@ ALLOWED_METADATA_FIELDS = {
     "messageLength",
     "reason",
     "lastView",
+    "completedStep",
+    "nextStep",
     "source_route",
     "destination_route",
 }
+WIZARD_STEPS = range(1, 4)  # the pop-up has three steps
 POPUP_VIEWS = {"options", "message", "sent"}
 
 # Form fields a validation_failed event may name.
@@ -118,6 +122,19 @@ def _sanitize_metadata(metadata: dict) -> dict:
             status_code=422,
             detail="Invalid Talk To Us metadata field: messageLength.",
         )
+
+        for field in ("completedStep", "nextStep"):
+         value = sanitized.get(field)
+
+        if value is not None and (
+            not isinstance(value, int)
+            or isinstance(value, bool)
+            or value not in WIZARD_STEPS
+        ):
+            raise HTTPException(
+                status_code=422,
+                detail=f"Invalid Talk To Us metadata field: {field}.",
+            )
 
     return sanitized
 

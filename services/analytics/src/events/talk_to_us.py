@@ -16,6 +16,7 @@ TalkToUsEventName = Literal[
      "talk_to_us.opened",
     "talk_to_us.closed",
     "talk_to_us.message_selected",
+    "talk_to_us.step_completed",
 ]
 
 TalkToUsEventType = Literal[
