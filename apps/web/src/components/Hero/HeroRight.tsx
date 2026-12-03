@@ -61,7 +61,6 @@ export function HeroRight() {
         ))}
       </Box>
 
-      {/* Desktop Impact Card: overlaps the laptop, like the mockup */}
       <Box
         sx={{
           position: "absolute",
@@ -81,7 +80,7 @@ export function HeroRight() {
           display: { xs: "block", lg: "none" },
           position: "absolute",
           right: { xs: 0, sm: 8, md: 16 },
-          bottom: 0,
+          bottom: { xs: -32, md: 0 },
           transform: "translateY(15%)",
           zIndex: 2,
           width: { xs: 250, sm: 270 },

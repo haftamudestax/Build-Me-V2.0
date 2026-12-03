@@ -102,6 +102,10 @@ const eventTypeByName: Record<string, AnalyticsEventType> = {
   "talk_to_us.message_sent": "feature_use",
   "talk_to_us.message_failed": "feature_use",
   "talk_to_us.message_blocked": "feature_use",
+  "talk_to_us.opened": "click",
+  "talk_to_us.closed": "click",
+  "talk_to_us.message_selected": "click",
+  "talk_to_us.step_completed": "feature_use",
 };
 
 interface CustomAnalyticsEventDetail {
