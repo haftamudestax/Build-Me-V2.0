@@ -15,11 +15,11 @@ export function Footer() {
             {!featureFlags.footer && <SocialConnections />}
           </div>
 
-          <div className="flex items-center pl-2  lg:border-r lg:pr-8">
+          <div className="flex items-center lg:border-r lg:pr-8">
             {!featureFlags.footer && <ShareButton />}
           </div>
 
-          <div className="flex min-w-0 items-center">
+          <div className="flex min-w-0 items-center lg:border-r lg:pr-8">
             {!featureFlags.footer && <ReferralButton />}
           </div>
 
@@ -27,7 +27,7 @@ export function Footer() {
             {!featureFlags.footer && <AboutLink />}
           </div>
 
-          <div className="flex min-w-0 flex-1 items-center justify-end">
+          <div className="flex min-w-0 flex-1 items-center">
             {!featureFlags.footer && <Copyright />}
           </div>
         </div>
