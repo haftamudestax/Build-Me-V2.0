@@ -15,6 +15,9 @@ EXPECTED_EVENT_TYPES = {
     "talk_to_us.message_sent": "feature_use",
     "talk_to_us.message_failed": "feature_use",
     "talk_to_us.message_blocked": "feature_use",
+    "talk_to_us.opened": "click",
+    "talk_to_us.closed": "click",
+    "talk_to_us.message_selected": "click",
 }
 
 # Only these metadata keys are kept. The website never sends names, emails or
@@ -23,9 +26,11 @@ ALLOWED_METADATA_FIELDS = {
     "fields",
     "messageLength",
     "reason",
+    "lastView",
     "source_route",
     "destination_route",
 }
+POPUP_VIEWS = {"options", "message", "sent"}
 
 # Form fields a validation_failed event may name.
 FORM_FIELDS = ("name", "email", "message")
@@ -93,6 +98,13 @@ def _sanitize_metadata(metadata: dict) -> dict:
         raise HTTPException(
             status_code=422,
             detail="Unsupported Talk To Us failure reason.",
+        )
+    last_view = sanitized.get("lastView")
+
+    if last_view is not None and last_view not in POPUP_VIEWS:
+        raise HTTPException(
+            status_code=422,
+            detail="Unsupported Talk To Us pop-up view.",
         )
 
     message_length = sanitized.get("messageLength")
