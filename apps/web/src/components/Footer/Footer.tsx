@@ -23,7 +23,7 @@ export function Footer() {
             {!featureFlags.footer && <ReferralButton />}
           </div>
 
-          <div className="flex min-w-0 items-center lg:border-r lg:pr-8">
+          <div className="flex min-w-0 items-center">
             {!featureFlags.footer && <AboutLink />}
           </div>
 
