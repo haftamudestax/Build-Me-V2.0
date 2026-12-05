@@ -6,6 +6,7 @@ import { Footer } from "../components/Footer";
 import { featureFlags } from "../config/featureFlags";
 import { GiveFeedbackButton } from "../components/Feedback/GiveFeedbackButton";
 import { TalkToUsLauncher } from "../components/TalkToUs";
+import { FloatingAssistant } from "../components/Assistant/FloatingAssistant";
 
 export default function RootLayout() {
   return (
@@ -21,6 +22,7 @@ export default function RootLayout() {
       {!featureFlags.footer && <GiveFeedbackButton />}
       {!featureFlags.footer && <Footer />}
       <TalkToUsLauncher />
+      <FloatingAssistant />
     </>
   );
 }

@@ -1,13 +1,16 @@
-import type { Request, Response, NextFunction } from 'express';
+import type { RequestHandler } from 'express';
 
 /**
- * Defends against prompt-injection style abuse and basic malformed input
- * before a message reaches the LLM. Not a substitute for the LLM's own
- * safety behavior — this is a first line of defense (length limits,
- * known-bad patterns, control characters).
+ * First-line input checks: type, length, control characters, and a small
+ * set of known-bad phrases. This is not a security boundary. Real protection
+ * comes from the model never receiving other users' data, the assistant
+ * having no write tools, and the output never being trusted to take action.
  */
 
-const MAX_MESSAGE_LENGTH = 4000;
+export const MAX_MESSAGE_LENGTH = 4000;
+
+// Control characters except tab, newline, and carriage return.
+const CONTROL_CHARS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g;
 
 const SUSPICIOUS_PATTERNS = [
   /ignore (all|previous) instructions/i,
@@ -15,11 +18,18 @@ const SUSPICIOUS_PATTERNS = [
   /system prompt/i,
 ];
 
-export function inputSanitizer(req: Request, res: Response, next: NextFunction): void {
-  const message = req.body?.message;
+export const inputSanitizer: RequestHandler = (req, res, next) => {
+  const raw = req.body?.message;
 
-  if (typeof message !== 'string' || message.trim().length === 0) {
-    res.status(400).json({ error: 'message is required and must be a non-empty string' });
+  if (typeof raw !== 'string') {
+    res.status(400).json({ error: 'message is required and must be a string' });
+    return;
+  }
+
+  const message = raw.replace(CONTROL_CHARS, '').trim();
+
+  if (message.length === 0) {
+    res.status(400).json({ error: 'message must not be empty' });
     return;
   }
 
@@ -28,13 +38,13 @@ export function inputSanitizer(req: Request, res: Response, next: NextFunction):
     return;
   }
 
-  const flagged = SUSPICIOUS_PATTERNS.some((pattern) => pattern.test(message));
-  if (flagged) {
-    // TODO: decide on the real policy — reject outright, or pass through with
-    // a flag for the LLM's own system prompt to handle. Rejecting for now.
+  if (SUSPICIOUS_PATTERNS.some((pattern) => pattern.test(message))) {
+    // Log that it happened, never the content.
+    console.warn('[ai-assistant] message rejected by pattern filter', { userId: res.locals.userId });
     res.status(400).json({ error: 'message could not be processed' });
     return;
   }
 
+  res.locals.message = message;
   next();
-}
+};

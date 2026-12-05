@@ -5,6 +5,7 @@ import TermsPage from "../pages/Legal/TermsPage";
 import PrivacyPage from "../pages/Legal/PrivacyPage";
 import CookiePolicyPage from "../pages/Legal/CookiePolicyPage";
 import About from "../pages/About";
+import AssistantPage from "../pages/Assistant";
 
 export const router = createBrowserRouter([
   {
@@ -30,6 +31,10 @@ export const router = createBrowserRouter([
       {
         path: "about",
         element: <About />,
+      },
+      {
+        path: "assistant",
+        element: <AssistantPage />,
       },
     ],
   },

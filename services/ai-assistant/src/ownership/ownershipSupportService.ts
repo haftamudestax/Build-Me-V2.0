@@ -1,19 +1,25 @@
 /**
- * Domain logic for ownership support: looking up ownership records,
- * answering ownership-related questions, and any business rules specific
- * to ownership (transfer status, disputes, verification, etc).
+ * Domain logic for ownership support. Loads ownership data for ONE user.
  *
- * This should call into database/schema (via the Drizzle client) rather
- * than services/api directly, to avoid a circular service dependency.
+ * Contract: the userId passed in must come from the verified session (set by
+ * services/api and checked by serviceAuth). Never accept a userId from the
+ * request body.
+ *
+ * This should call database/schema via the Drizzle client rather than
+ * services/api directly, to avoid a circular service dependency.
  */
 
-import type { OwnershipContext } from '../conversation/contextBuilder';
+export interface OwnershipContext {
+  userId: string;
+  recordSummary: string;
+}
 
-export async function getOwnershipContext(userId: string): Promise<OwnershipContext> {
-  // TODO: replace with a real query against database/schema (e.g. projects.ts,
-  // or a dedicated ownership table if one doesn't exist yet).
+export type OwnershipLoader = (userId: string) => Promise<OwnershipContext>;
+
+export const getOwnershipContext: OwnershipLoader = async (userId) => {
+  // TODO: replace with a real query against database/schema, scoped by userId.
   return {
     userId,
-    recordSummary: 'No ownership records loaded yet — stub response.',
+    recordSummary: 'No ownership records loaded yet (stub).',
   };
-}
+};

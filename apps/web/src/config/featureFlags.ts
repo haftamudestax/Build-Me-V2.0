@@ -12,4 +12,5 @@ export const featureFlags = createFeatureFlags({
     import.meta.env.VITE_FEATURE_ANALYTICS_DASHBOARD,
   ),
   blog: envFlag(import.meta.env.VITE_FEATURE_BLOG),
+  assistant: envFlag(import.meta.env.VITE_FEATURE_ASSISTANT),
 });

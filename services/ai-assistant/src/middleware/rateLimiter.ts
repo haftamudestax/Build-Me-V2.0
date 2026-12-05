@@ -1,27 +1,48 @@
-import type { Request, Response, NextFunction } from 'express';
+import type { RequestHandler } from 'express';
+import { userIdOf } from './serviceAuth';
+
+export interface RateLimitOptions {
+  windowMs: number;
+  max: number;
+  now?: () => number;
+}
 
 /**
- * Basic per-user rate limiting for assistant messages, to prevent abuse
- * and control LLM provider cost. Replace the in-memory map with Redis
- * (or similar) once running more than one instance of this service.
+ * Per-user sliding-window limiter. Must run after serviceAuth.
+ * Replace the in-memory map with Redis once more than one instance runs.
  */
+export function createRateLimiter(opts: RateLimitOptions): RequestHandler {
+  const now = opts.now ?? Date.now;
+  const log = new Map<string, number[]>();
+  let calls = 0;
 
-const WINDOW_MS = 60_000;
-const MAX_REQUESTS_PER_WINDOW = 20;
+  const sweep = (t: number): void => {
+    for (const [key, stamps] of log) {
+      if (!stamps.some((s) => t - s < opts.windowMs)) {
+        log.delete(key);
+      }
+    }
+  };
 
-const requestLog = new Map<string, number[]>();
+  return (_req, res, next) => {
+    const key = userIdOf(res);
+    const t = now();
+    const recent = (log.get(key) ?? []).filter((s) => t - s < opts.windowMs);
 
-export function rateLimiter(req: Request, res: Response, next: NextFunction): void {
-  const userId = (req as any).userId ?? req.ip ?? 'anonymous';
-  const now = Date.now();
-  const timestamps = (requestLog.get(userId) ?? []).filter((t) => now - t < WINDOW_MS);
+    if (recent.length >= opts.max) {
+      const retryAfterSec = Math.max(1, Math.ceil((recent[0] + opts.windowMs - t) / 1000));
+      res.setHeader('Retry-After', String(retryAfterSec));
+      res.status(429).json({ error: 'Too many requests. Please slow down.' });
+      return;
+    }
 
-  if (timestamps.length >= MAX_REQUESTS_PER_WINDOW) {
-    res.status(429).json({ error: 'Too many requests. Please slow down.' });
-    return;
-  }
+    recent.push(t);
+    log.set(key, recent);
 
-  timestamps.push(now);
-  requestLog.set(userId, timestamps);
-  next();
+    // Drop idle users now and then so the map doesn't grow forever.
+    calls += 1;
+    if (calls % 1000 === 0) sweep(t);
+
+    next();
+  };
 }
