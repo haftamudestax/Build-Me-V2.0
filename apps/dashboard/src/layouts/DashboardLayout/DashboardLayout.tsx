@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   AppBar,
@@ -196,7 +196,9 @@ export default function DashboardLayout() {
   const { user, role, signOut } = useAuth();
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [menuOpenForPath, setMenuOpenForPath] = useState<string | null>(null);
+
+  const menuOpen = menuOpenForPath === pathname;
 
   const visibleItems = NAV_ITEMS.filter(
     (item) => !item.roles || (role ? item.roles.includes(role) : false),
@@ -210,11 +212,6 @@ export default function DashboardLayout() {
       console.error("[Auth] Sign-out failed:", error);
     }
   }
-
-  // Close the drawer after choosing a page.
-  useEffect(() => {
-    setMenuOpen(false);
-  }, [pathname]);
 
   const paperSx = {
     width: DRAWER_WIDTH,
@@ -266,7 +263,7 @@ export default function DashboardLayout() {
             aria-label="Open navigation"
             aria-expanded={menuOpen}
             aria-controls="dashboard-sidebar"
-            onClick={() => setMenuOpen(true)}
+            onClick={() => setMenuOpenForPath(pathname)}
             sx={{ display: { md: "none" } }}
           >
             <MenuIcon />
@@ -343,14 +340,17 @@ export default function DashboardLayout() {
         id="dashboard-sidebar"
         variant="temporary"
         open={menuOpen}
-        onClose={() => setMenuOpen(false)}
+        onClose={() => setMenuOpenForPath(null)}
         slotProps={{ root: { keepMounted: true } }}
         sx={{
           display: { xs: "block", md: "none" },
           "& .MuiDrawer-paper": paperSx,
         }}
       >
-        <Sidebar items={visibleItems} onClose={() => setMenuOpen(false)} />
+        <Sidebar
+          items={visibleItems}
+          onClose={() => setMenuOpenForPath(null)}
+        />
       </Drawer>
 
       {/* Right: the results */}

@@ -17,52 +17,6 @@ import {
   Typography,
 } from "@mui/material";
 
-export function formatLabel(value: string): string {
-  return value
-    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
-    .replace(/[_.-]+/g, " ")
-    .replace(/\b\w/g, (letter) => letter.toUpperCase());
-}
-
-export function formatNumber(value: number | null | undefined): string {
-  return value === null || value === undefined
-    ? "—"
-    : new Intl.NumberFormat().format(value);
-}
-
-export function formatPercent(value: number | null | undefined): string {
-  return value === null || value === undefined ? "—" : `${value}%`;
-}
-
-export function formatDateTime(value: string): string {
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) return value;
-
-  return new Intl.DateTimeFormat(undefined, {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  }).format(date);
-}
-
-export function formatDay(value: string): string {
-  const date = new Date(`${value}T00:00:00`);
-
-  if (Number.isNaN(date.getTime())) return value;
-
-  return new Intl.DateTimeFormat(undefined, {
-    month: "short",
-    day: "numeric",
-  }).format(date);
-}
-
-export function shortId(value: string): string {
-  return value.slice(0, 8);
-}
-
 interface PageHeaderProps {
   title: string;
   description: string;
@@ -86,6 +40,7 @@ export function PageHeader({ title, description, actions }: PageHeaderProps) {
         <Typography component="h1" variant="h5" sx={{ fontWeight: 700 }}>
           {title}
         </Typography>
+
         <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
           {description}
         </Typography>
@@ -109,6 +64,7 @@ export function PeriodSelect({ value, onChange }: PeriodSelectProps) {
   return (
     <FormControl size="small" sx={{ minWidth: 160 }}>
       <InputLabel id="period-label">Reporting period</InputLabel>
+
       <Select
         labelId="period-label"
         label="Reporting period"
@@ -137,12 +93,19 @@ export function StatCard({ label, value, hint }: StatCardProps) {
       <Typography variant="body2" color="text.secondary">
         {label}
       </Typography>
+
       <Typography
         component="p"
-        sx={{ mt: 0.5, fontSize: "1.75rem", fontWeight: 700, lineHeight: 1.2 }}
+        sx={{
+          mt: 0.5,
+          fontSize: "1.75rem",
+          fontWeight: 700,
+          lineHeight: 1.2,
+        }}
       >
         {value}
       </Typography>
+
       {hint && (
         <Typography variant="caption" color="text.secondary">
           {hint}
@@ -182,11 +145,13 @@ export function Section({ title, description, children }: SectionProps) {
       <Typography component="h2" variant="h6" sx={{ fontWeight: 700 }}>
         {title}
       </Typography>
+
       {description && (
         <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
           {description}
         </Typography>
       )}
+
       <Box sx={{ mt: description ? 0 : 1.5 }}>{children}</Box>
     </Box>
   );
