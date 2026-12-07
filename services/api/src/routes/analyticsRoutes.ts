@@ -20,6 +20,9 @@ const allowedEndpoints = {
   coffeeWithMeEvents: "/api/analytics/coffee-with-me/events",
   ownershipAuditSummary: "/api/analytics/ownership-audit/summary",
   ownershipAuditEvents: "/api/analytics/ownership-audit/events",
+  feedbackEngagementSummary: "/api/analytics/feedback/engagement/summary",
+  feedbackEngagementBreakdown: "/api/analytics/feedback/engagement/breakdown",
+  feedbackEvents: "/api/analytics/feedback/events",
   talkToUsSummary: "/api/analytics/talk-to-us/summary",
   talkToUsBreakdown: "/api/analytics/talk-to-us/breakdown",
   talkToUsEvents: "/api/analytics/talk-to-us/events",
@@ -40,6 +43,9 @@ const allowedQueryParams: Record<EndpointKey, string[]> = {
   coffeeWithMeEvents: ["limit", "offset", "event_name"],
   ownershipAuditSummary: ["days"],
   ownershipAuditEvents: ["limit", "offset", "event_name"],
+  feedbackEngagementSummary: ["days"],
+  feedbackEngagementBreakdown: ["days"],
+  feedbackEvents: ["limit", "offset", "event_name"],
   talkToUsSummary: ["days"],
   talkToUsBreakdown: ["days"],
   talkToUsEvents: ["limit", "offset", "event_name"],
@@ -149,6 +155,18 @@ router.get("/ownership-audit/summary", (req, res) =>
 
 router.get("/ownership-audit/events", (req, res) =>
   proxyAnalytics(req, res, "ownershipAuditEvents"),
+);
+
+router.get("/feedback/engagement/summary", (req, res) =>
+  proxyAnalytics(req, res, "feedbackEngagementSummary"),
+);
+
+router.get("/feedback/engagement/breakdown", (req, res) =>
+  proxyAnalytics(req, res, "feedbackEngagementBreakdown"),
+);
+
+router.get("/feedback/events", (req, res) =>
+  proxyAnalytics(req, res, "feedbackEvents"),
 );
 
 router.get("/talk-to-us/summary", (req, res) =>

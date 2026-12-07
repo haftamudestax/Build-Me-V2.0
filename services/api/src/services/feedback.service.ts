@@ -1,7 +1,11 @@
 import type { PoolClient } from "pg";
 
 import { pool } from "./bookings.service";
-import type { CreateFeedbackInput } from "../validators/feedback.validator";
+import type {
+  CreateFeedbackInput,
+  FeedbackStatus,
+  ListFeedbackFilters,
+} from "../validators/feedback.validator";
 
 export interface CreatedFeedback {
   id: string;
@@ -10,11 +14,49 @@ export interface CreatedFeedback {
   createdAt: Date;
 }
 
+/** One feedback record, as the admin dashboard sees it. */
+export interface AdminFeedback {
+  id: string;
+  visitorId: string;
+  type: string;
+  status: string;
+  name: string | null;
+  email: string | null;
+  category: string | null;
+  rating: number | null;
+  npsScore: number | null;
+  comments: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface FeedbackListResult {
+  items: AdminFeedback[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
 interface FeedbackRow {
   id: string;
   type: string;
   status: string;
   created_at: Date;
+}
+
+interface AdminFeedbackRow {
+  id: string;
+  visitor_id: string;
+  type: string;
+  status: string;
+  name: string | null;
+  email: string | null;
+  category: string | null;
+  rating: number | null;
+  nps_score: number | null;
+  comments: string | null;
+  created_at: Date;
+  updated_at: Date;
 }
 
 interface FeedbackDetailsRow {
@@ -53,11 +95,30 @@ const FEEDBACK_DETAILS_COLUMNS = `
   comments
 `;
 
+const ADMIN_FEEDBACK_COLUMNS = `
+  id,
+  visitor_id,
+  type,
+  status,
+  name,
+  email,
+  category,
+  rating,
+  nps_score,
+  comments,
+  created_at,
+  updated_at
+`;
+
 const KNOWN_FEEDBACK_ERRORS = new Set([
   "VISITOR_NOT_FOUND",
   "IDEMPOTENCY_KEY_REUSED",
   "FEEDBACK_LOOKUP_FAILED",
   "FEEDBACK_CREATION_FAILED",
+  "FEEDBACK_NOT_FOUND",
+  "FEEDBACK_LIST_FAILED",
+  "FEEDBACK_UPDATE_FAILED",
+  "FEEDBACK_DELETE_FAILED",
 ]);
 
 function toCreatedFeedback(row: FeedbackRow): CreatedFeedback {
@@ -66,6 +127,23 @@ function toCreatedFeedback(row: FeedbackRow): CreatedFeedback {
     type: row.type,
     status: row.status,
     createdAt: row.created_at,
+  };
+}
+
+function toAdminFeedback(row: AdminFeedbackRow): AdminFeedback {
+  return {
+    id: row.id,
+    visitorId: row.visitor_id,
+    type: row.type,
+    status: row.status,
+    name: row.name,
+    email: row.email,
+    category: row.category,
+    rating: row.rating,
+    npsScore: row.nps_score,
+    comments: row.comments,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
   };
 }
 
@@ -92,6 +170,11 @@ function logFeedbackDatabaseError(error: unknown): void {
     column: databaseError.column,
     constraint: databaseError.constraint,
   });
+}
+
+/** Escapes % and _ so a search term is matched literally by ILIKE. */
+function escapeLike(value: string): string {
+  return value.replace(/[\\%_]/g, (character) => `\\${character}`);
 }
 
 async function getFeedbackDetails(
@@ -290,4 +373,144 @@ export async function createFeedback(
   } finally {
     client.release();
   }
+}
+
+/**
+ * Runs an admin database operation. Known errors pass through; anything else
+ * is logged without its values and replaced with a safe error.
+ */
+async function runAdminOperation<T>(
+  failureCode: string,
+  operation: () => Promise<T>,
+): Promise<T> {
+  try {
+    return await operation();
+  } catch (error) {
+    if (error instanceof Error && KNOWN_FEEDBACK_ERRORS.has(error.message)) {
+      throw error;
+    }
+
+    logFeedbackDatabaseError(error);
+
+    throw new Error(failureCode, { cause: error });
+  }
+}
+
+/** Lists feedback, newest first, with optional filters and paging. */
+export async function listFeedback(
+  filters: ListFeedbackFilters,
+): Promise<FeedbackListResult> {
+  const conditions: string[] = [];
+  const params: unknown[] = [];
+
+  if (filters.type) {
+    params.push(filters.type);
+    conditions.push(`type = $${params.length}`);
+  }
+
+  if (filters.status) {
+    params.push(filters.status);
+    conditions.push(`status = $${params.length}`);
+  }
+
+  if (filters.category) {
+    params.push(filters.category);
+    conditions.push(`category = $${params.length}`);
+  }
+
+  if (filters.search) {
+    params.push(`%${escapeLike(filters.search)}%`);
+    const term = `$${params.length}`;
+
+    conditions.push(
+      `(name ILIKE ${term} OR email ILIKE ${term} OR comments ILIKE ${term})`,
+    );
+  }
+
+  const where = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
+
+  return runAdminOperation("FEEDBACK_LIST_FAILED", async () => {
+    const [totalResult, rowsResult] = await Promise.all([
+      pool.query<{ total: number }>(
+        `SELECT COUNT(*)::int AS total FROM feedback ${where}`,
+        params,
+      ),
+      pool.query<AdminFeedbackRow>(
+        `SELECT ${ADMIN_FEEDBACK_COLUMNS}
+         FROM feedback
+         ${where}
+         ORDER BY created_at DESC, id
+         LIMIT $${params.length + 1}
+         OFFSET $${params.length + 2}`,
+        [...params, filters.limit, filters.offset],
+      ),
+    ]);
+
+    return {
+      items: rowsResult.rows.map(toAdminFeedback),
+      total: totalResult.rows[0]?.total ?? 0,
+      limit: filters.limit,
+      offset: filters.offset,
+    };
+  });
+}
+
+export async function getFeedbackById(id: string): Promise<AdminFeedback> {
+  return runAdminOperation("FEEDBACK_LOOKUP_FAILED", async () => {
+    const result = await pool.query<AdminFeedbackRow>(
+      `SELECT ${ADMIN_FEEDBACK_COLUMNS}
+       FROM feedback
+       WHERE id = $1
+       LIMIT 1`,
+      [id],
+    );
+
+    const row = result.rows[0];
+
+    if (!row) {
+      throw new Error("FEEDBACK_NOT_FOUND");
+    }
+
+    return toAdminFeedback(row);
+  });
+}
+
+/** Approve, reject, review, resolve or reopen a piece of feedback. */
+export async function updateFeedbackStatus(
+  id: string,
+  status: FeedbackStatus,
+): Promise<AdminFeedback> {
+  return runAdminOperation("FEEDBACK_UPDATE_FAILED", async () => {
+    const result = await pool.query<AdminFeedbackRow>(
+      `UPDATE feedback
+       SET status = $2,
+           updated_at = NOW()
+       WHERE id = $1
+       RETURNING ${ADMIN_FEEDBACK_COLUMNS}`,
+      [id, status],
+    );
+
+    const row = result.rows[0];
+
+    if (!row) {
+      throw new Error("FEEDBACK_NOT_FOUND");
+    }
+
+    return toAdminFeedback(row);
+  });
+}
+
+/** Permanently deletes a piece of feedback. */
+export async function deleteFeedback(id: string): Promise<void> {
+  await runAdminOperation("FEEDBACK_DELETE_FAILED", async () => {
+    const result = await pool.query(
+      `DELETE FROM feedback
+       WHERE id = $1`,
+      [id],
+    );
+
+    if (result.rowCount === 0) {
+      throw new Error("FEEDBACK_NOT_FOUND");
+    }
+  });
 }

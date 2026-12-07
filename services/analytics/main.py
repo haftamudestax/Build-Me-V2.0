@@ -29,6 +29,7 @@ from src.reporting.ownership_learning_circle import (
 )
 
 from src.reporting.talk_to_us import router as talk_to_us_reporting_router
+from src.reporting.feedback import router as feedback_reporting_router
 
 load_dotenv()
 
@@ -54,7 +55,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="Build Me Analytics API",
-    description="Navbar event tracking and reporting service.",
+    description="Event tracking and reporting service.",
     version="1.0.0",
     lifespan=lifespan,
 )
@@ -76,7 +77,9 @@ app.include_router(coffee_with_me_reporting_router)
 app.include_router(ownership_audit_reporting_router)
 app.include_router(ownership_learning_circle_analytics_router)
 app.include_router(talk_to_us_reporting_router)
+app.include_router(feedback_reporting_router)
 app.include_router(visitors_router)
+
 
 @app.get("/", tags=["Health"])
 async def root():

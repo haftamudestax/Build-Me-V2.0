@@ -1,4 +1,3 @@
-
 import {
   pgTable,
   uuid,
@@ -36,6 +35,8 @@ export type FeedbackCategory =
 export const FEEDBACK_STATUSES = [
   "submitted",
   "reviewed",
+  "approved",
+  "rejected",
   "resolved",
 ] as const;
 
@@ -65,7 +66,6 @@ export const feedback = pgTable(
       .$type<FeedbackCategory>(),
 
     rating: integer("rating"),
-
 
     npsScore: integer("nps_score"),
 
@@ -145,6 +145,8 @@ export const feedback = pgTable(
       sql`${table.status} IN (
         'submitted',
         'reviewed',
+        'approved',
+        'rejected',
         'resolved'
       )`,
     ),

@@ -404,3 +404,164 @@ export function validateCreateFeedback(
     },
   };
 }
+export const FEEDBACK_STATUSES = [
+  "submitted",
+  "reviewed",
+  "approved",
+  "rejected",
+  "resolved",
+] as const;
+
+export type FeedbackStatus = (typeof FEEDBACK_STATUSES)[number];
+
+export function isValidFeedbackId(value: unknown): value is string {
+  return typeof value === "string" && UUID_PATTERN.test(value);
+}
+
+export type UpdateFeedbackStatusResult =
+  | {
+      valid: true;
+      status: FeedbackStatus;
+    }
+  | {
+      valid: false;
+      error: string;
+    };
+
+export function validateUpdateFeedbackStatus(
+  body: unknown,
+): UpdateFeedbackStatusResult {
+  if (!isRecord(body) || !isOneOf(FEEDBACK_STATUSES, body.status)) {
+    return {
+      valid: false,
+      error: `status must be one of: ${FEEDBACK_STATUSES.join(", ")}.`,
+    };
+  }
+
+  return { valid: true, status: body.status };
+}
+
+export interface ListFeedbackFilters {
+  limit: number;
+  offset: number;
+  type?: FeedbackType;
+  status?: FeedbackStatus;
+  category?: FeedbackCategory;
+  search?: string;
+}
+
+export type ListFeedbackQueryResult =
+  | {
+      valid: true;
+      data: ListFeedbackFilters;
+    }
+  | {
+      valid: false;
+      error: string;
+    };
+
+const DEFAULT_LIST_LIMIT = 25;
+const MAX_LIST_LIMIT = 100;
+const MAX_LIST_OFFSET = 1_000_000;
+
+function readQueryValue(
+  input: Record<string, unknown>,
+  field: string,
+): { value?: string } | { error: string } {
+  const raw = input[field];
+
+  if (raw === undefined || raw === "") {
+    return {};
+  }
+
+  if (typeof raw !== "string") {
+    return { error: `${field} must be a single value.` };
+  }
+
+  const value = raw.trim();
+
+  return value ? { value } : {};
+}
+
+export function parseListFeedbackQuery(
+  query: unknown,
+): ListFeedbackQueryResult {
+  const input = isRecord(query) ? query : {};
+
+  const values: Record<string, string | undefined> = {};
+
+  for (const field of [
+    "limit",
+    "offset",
+    "type",
+    "status",
+    "category",
+    "search",
+  ]) {
+    const result = readQueryValue(input, field);
+
+    if ("error" in result) {
+      return { valid: false, error: result.error };
+    }
+
+    values[field] = result.value;
+  }
+
+  const limit =
+    values.limit === undefined ? DEFAULT_LIST_LIMIT : Number(values.limit);
+
+  if (!Number.isInteger(limit) || limit < 1 || limit > MAX_LIST_LIMIT) {
+    return {
+      valid: false,
+      error: `limit must be an integer between 1 and ${MAX_LIST_LIMIT}.`,
+    };
+  }
+
+  const offset = values.offset === undefined ? 0 : Number(values.offset);
+
+  if (!Number.isInteger(offset) || offset < 0 || offset > MAX_LIST_OFFSET) {
+    return {
+      valid: false,
+      error: "offset must be a non-negative integer.",
+    };
+  }
+
+  if (values.type !== undefined && !isOneOf(FEEDBACK_TYPES, values.type)) {
+    return { valid: false, error: "Unsupported feedback type." };
+  }
+
+  if (values.status !== undefined && !isOneOf(FEEDBACK_STATUSES, values.status)) {
+    return { valid: false, error: "Unsupported feedback status." };
+  }
+
+  if (
+    values.category !== undefined &&
+    !isOneOf(FEEDBACK_CATEGORIES, values.category)
+  ) {
+    return { valid: false, error: "Unsupported feedback category." };
+  }
+
+  if (
+    values.search !== undefined &&
+    (values.search.length < 2 || values.search.length > 100)
+  ) {
+    return {
+      valid: false,
+      error: "search must be between 2 and 100 characters.",
+    };
+  }
+
+  return {
+    valid: true,
+    data: {
+      limit,
+      offset,
+      ...(values.type ? { type: values.type as FeedbackType } : {}),
+      ...(values.status ? { status: values.status as FeedbackStatus } : {}),
+      ...(values.category
+        ? { category: values.category as FeedbackCategory }
+        : {}),
+      ...(values.search ? { search: values.search } : {}),
+    },
+  };
+}
