@@ -12,11 +12,13 @@ import {
   SimpleTable,
   StatCard,
   StatGrid,
+} from "./AnalyticsParts";
+import {
   formatDay,
   formatLabel,
   formatNumber,
   formatPercent,
-} from "./AnalyticsParts";
+} from "./analyticsUtils";
 
 const BASE = "/api/admin/analytics/feedback";
 

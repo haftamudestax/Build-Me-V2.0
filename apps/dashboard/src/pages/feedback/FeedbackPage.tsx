@@ -26,9 +26,8 @@ import {
   PageHeader,
   QueryError,
   SimpleTable,
-  formatDateTime,
-  formatLabel,
 } from "../analytics/AnalyticsParts";
+import { formatDateTime, formatLabel } from "../analytics/analyticsUtils";
 import { FeedbackDetailsDialog } from "./FeedbackDetailsDialog";
 import {
   fetchFeedbackList,

@@ -21,13 +21,15 @@ import {
   SimpleTable,
   StatCard,
   StatGrid,
+} from "./AnalyticsParts";
+import {
   formatDateTime,
   formatDay,
   formatLabel,
   formatNumber,
   formatPercent,
   shortId,
-} from "./AnalyticsParts";
+} from "./analyticsUtils";
 
 const BASE = "/api/admin/analytics/talk-to-us";
 
