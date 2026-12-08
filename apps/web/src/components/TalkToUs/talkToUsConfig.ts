@@ -1,24 +1,28 @@
-/** Contact details come from env vars, so no number is hard-coded in the repo. */
+
+/** Contact details come from environment variables, not hard-coded values. */
 export interface TalkToUsConfig {
-  /** Digits with the country code. Empty hides WhatsApp. */
+  /** Digits with country code. Empty hides WhatsApp. */
   whatsappNumber: string;
-  /** Any readable format. Empty hides Call. */
+
+  /** Any readable phone number format. Empty hides Call. */
   phoneNumber: string;
-  /** URL that accepts the message form. Empty switches messages off. */
+
+  /** URL that accepts the message form. Empty disables message submission. */
   messageEndpoint: string;
 }
 
-function readEnv(name: string): string {
-  const value: unknown = import.meta.env[name];
+function readEnv(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
 }
 
-// Read on every call (not at import time) so tests can change the values.
+/** Read explicitly referenced Vite environment variables. */
 export function getTalkToUsConfig(): TalkToUsConfig {
   return {
-    whatsappNumber: readEnv("VITE_TALK_TO_US_WHATSAPP"),
-    phoneNumber: readEnv("VITE_TALK_TO_US_PHONE"),
-    messageEndpoint: readEnv("VITE_TALK_TO_US_MESSAGE_ENDPOINT"),
+    whatsappNumber: readEnv(import.meta.env.VITE_TALK_TO_US_WHATSAPP),
+    phoneNumber: readEnv(import.meta.env.VITE_TALK_TO_US_PHONE),
+    messageEndpoint: readEnv(
+      import.meta.env.VITE_TALK_TO_US_MESSAGE_ENDPOINT,
+    ),
   };
 }
 

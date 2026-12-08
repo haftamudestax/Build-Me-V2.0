@@ -28,7 +28,7 @@ export function GiveFeedbackButton() {
         aria-expanded={isOpen}
         sx={{
           position: "fixed",
-          right: -40,
+          right: -50,
           top: "70%",
           transform: "translateY(-50%) rotate(90deg)",
           transformOrigin: "center",
