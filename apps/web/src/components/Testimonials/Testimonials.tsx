@@ -225,19 +225,14 @@ export function Testimonials() {
                 gap: 2.5,
               }}
             >
-              {visibleTestimonials.map((item) =>
-                item.type === "testimonial" ? (
-                  <TestimonialCard
-                    key={item.id}
-                    testimonial={item.testimonial}
-                  />
-                ) : (
-                  <ComingSoonCard
-                    key={item.id}
-                    title="More testimonials coming soon"
-                    description="More verified feedback and experiences from clients and professional collaborators will be shared here."
-                  />
-                ),
+              {visibleTestimonials.map(
+                (item) =>
+                  item.type === "testimonial" && (
+                    <TestimonialCard
+                      key={item.id}
+                      testimonial={item.testimonial}
+                    />
+                  ),
               )}
             </Box>
 
