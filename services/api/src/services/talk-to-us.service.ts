@@ -25,11 +25,12 @@ interface TalkToUsDetailsRow {
   email: string;
   message: string;
   source: string;
+  subject: string | null;
+  sender_type: string | null;
 }
 
 interface SavedTalkToUsMessage {
   row: TalkToUsRow;
-  /** False when this was a retry of a message that was already saved. */
   isNew: boolean;
 }
 
@@ -57,7 +58,9 @@ const TALK_TO_US_DETAILS_COLUMNS = `
   name,
   email,
   message,
-  source
+  source,
+  subject,
+  sender_type
 `;
 
 const KNOWN_TALK_TO_US_ERRORS = new Set([
@@ -142,7 +145,9 @@ function isSameTalkToUsRequest(
     saved.name === input.name &&
     saved.email === input.email &&
     saved.message === input.message &&
-    saved.source === input.source
+    saved.source === input.source &&
+    saved.subject === (input.subject ?? null) &&
+    saved.sender_type === (input.senderType ?? null)
   );
 }
 
@@ -246,9 +251,11 @@ async function saveTalkToUsMessage(
         source,
         status,
         email_status,
-        idempotency_key
+        idempotency_key,
+        subject,
+        sender_type
       )
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
       ON CONFLICT (visitor_id, idempotency_key)
       DO NOTHING
       RETURNING ${TALK_TO_US_COLUMNS}`,
@@ -262,6 +269,8 @@ async function saveTalkToUsMessage(
         "submitted",
         "pending",
         input.idempotencyKey ?? null,
+        input.subject ?? null,
+        input.senderType ?? null,
       ],
     );
 
@@ -334,6 +343,8 @@ async function notifyOwner(
       name: input.name,
       email: input.email,
       message: input.message,
+      ...(input.subject ? { subject: input.subject } : {}),
+      ...(input.senderType ? { senderType: input.senderType } : {}),
     });
   } catch (error) {
     emailStatus = "failed";

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Button } from "@mui/material";
 import { MessageSquareText } from "lucide-react";
 
+import { trackFeedback } from "./feedbackAnalytics";
 import { GiveFeedbackModal } from "./GiveFeedbackModal";
 
 export function GiveFeedbackButton() {
@@ -9,11 +10,13 @@ export function GiveFeedbackButton() {
 
   function handleOpen(): void {
     setIsOpen(true);
+    trackFeedback("feedback.opened");
   }
 
   function handleClose(): void {
     setIsOpen(false);
   }
+  //follow the design
 
   return (
     <>
@@ -26,7 +29,7 @@ export function GiveFeedbackButton() {
         aria-expanded={isOpen}
         sx={{
           position: "fixed",
-          right: -40,
+          right: -55,
           top: "70%",
           transform: "translateY(-50%) rotate(90deg)",
           transformOrigin: "center",

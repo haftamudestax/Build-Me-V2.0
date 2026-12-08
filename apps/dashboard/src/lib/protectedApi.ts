@@ -12,15 +12,19 @@ export class ProtectedApiError extends Error {
 
 type QueryValue = string | number | boolean | null | undefined;
 
+type HttpMethod = "GET" | "PATCH" | "DELETE";
+
 interface RequestOptions {
   query?: Record<string, QueryValue>;
   signal?: AbortSignal;
 }
 
-export async function protectedApiGet<T>(
-  path: string,
-  options: RequestOptions = {},
-): Promise<T> {
+interface BodyRequestOptions extends RequestOptions {
+  /** Sent as JSON. */
+  body: unknown;
+}
+
+async function getAccessToken(): Promise<string> {
   const {
     data: { session },
     error: sessionError,
@@ -40,6 +44,16 @@ export async function protectedApiGet<T>(
     );
   }
 
+  return session.access_token;
+}
+
+async function protectedApiRequest<T>(
+  method: HttpMethod,
+  path: string,
+  options: RequestOptions & { body?: unknown } = {},
+): Promise<T> {
+  const accessToken = await getAccessToken();
+
   // Use a relative URL so Vite proxies /api requests to the Express API.
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
   const url = new URL(normalizedPath, window.location.origin);
@@ -50,12 +64,16 @@ export async function protectedApiGet<T>(
     }
   }
 
+  const hasBody = options.body !== undefined;
+
   const response = await fetch(url, {
-    method: "GET",
+    method,
     headers: {
       Accept: "application/json",
-      Authorization: `Bearer ${session.access_token}`,
+      Authorization: `Bearer ${accessToken}`,
+      ...(hasBody ? { "Content-Type": "application/json" } : {}),
     },
+    body: hasBody ? JSON.stringify(options.body) : undefined,
     signal: options.signal,
   });
 
@@ -68,13 +86,18 @@ export async function protectedApiGet<T>(
 
   if (response.status === 403) {
     throw new ProtectedApiError(
-      "Administrator access is required to view analytics.",
+      method === "GET"
+        ? "Administrator access is required to view analytics."
+        : "Administrator access is required to make this change.",
       403,
     );
   }
 
   if (!response.ok) {
-    let message = `Analytics request failed (${response.status}).`;
+    let message =
+      method === "GET"
+        ? `Analytics request failed (${response.status}).`
+        : `The request failed (${response.status}).`;
 
     try {
       const body: unknown = await response.json();
@@ -101,5 +124,31 @@ export async function protectedApiGet<T>(
     throw new ProtectedApiError(message, response.status);
   }
 
+  // A successful response with no content, such as 204.
+  if (response.status === 204) {
+    return undefined as T;
+  }
+
   return (await response.json()) as T;
+}
+
+export async function protectedApiGet<T>(
+  path: string,
+  options: RequestOptions = {},
+): Promise<T> {
+  return protectedApiRequest<T>("GET", path, options);
+}
+
+export async function protectedApiPatch<T>(
+  path: string,
+  options: BodyRequestOptions,
+): Promise<T> {
+  return protectedApiRequest<T>("PATCH", path, options);
+}
+
+export async function protectedApiDelete<T>(
+  path: string,
+  options: RequestOptions = {},
+): Promise<T> {
+  return protectedApiRequest<T>("DELETE", path, options);
 }

@@ -58,8 +58,6 @@ const eventTypeByName: Record<string, AnalyticsEventType> = {
   "coffee_with_me.back_to_paths": "click",
 
   // Ownership Audit
-  // These types must match EXPECTED_EVENT_TYPES in:
-  // services/analytics/src/processing/ownership_audit.py
   "ownership_audit.selected": "click",
   "ownership_audit.started": "feature_use",
   "ownership_audit.answer_selected": "click",
@@ -93,6 +91,15 @@ const eventTypeByName: Record<string, AnalyticsEventType> = {
   "ownership_learning_circle.join_clicked": "click",
   "ownership_learning_circle.telegram_opened": "click",
   "ownership_learning_circle.back_to_paths": "click",
+  // Feedback
+  "feedback.opened": "click",
+  "feedback.type_selected": "click",
+  "feedback.started": "feature_use",
+  "feedback.validation_failed": "feature_use",
+  "feedback.submitted": "feature_use",
+  "feedback.submission_failed": "feature_use",
+  "feedback.confirmation_viewed": "view",
+  "feedback.closed": "click",
 
   // Talk To Us
   "talk_to_us.viewed": "view",
@@ -102,6 +109,10 @@ const eventTypeByName: Record<string, AnalyticsEventType> = {
   "talk_to_us.message_sent": "feature_use",
   "talk_to_us.message_failed": "feature_use",
   "talk_to_us.message_blocked": "feature_use",
+  "talk_to_us.opened": "click",
+  "talk_to_us.closed": "click",
+  "talk_to_us.message_selected": "click",
+  "talk_to_us.step_completed": "feature_use",
 };
 
 interface CustomAnalyticsEventDetail {

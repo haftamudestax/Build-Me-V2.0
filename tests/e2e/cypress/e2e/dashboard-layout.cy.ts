@@ -1,3 +1,4 @@
+
 const adminBaseUrl =
   (Cypress.env("adminBaseUrl") as string | undefined) ??
   "http://localhost:5174";
@@ -86,21 +87,30 @@ describe("Admin dashboard layout", () => {
   });
 
   it("renders the dashboard layout", () => {
-    cy.contains("Build Me Admin").should("be.visible");
-    cy.contains("Overview").should("be.visible");
-    cy.contains("Dashboard").should("be.visible");
+    cy.get('nav[aria-label="Dashboard navigation"]').should("be.visible");
+
+    cy.get('nav[aria-label="Dashboard navigation"]')
+      .contains("Dashboard")
+      .should("be.visible");
+
     cy.contains("Welcome to your Build Me dashboard.").should("be.visible");
   });
 
-  it("shows the Overview navigation link", () => {
-    cy.contains("Overview").should("be.visible").click();
+  it("shows the Dashboard navigation link", () => {
+    cy.get('nav[aria-label="Dashboard navigation"]')
+      .contains("Dashboard")
+      .should("be.visible")
+      .click();
 
     cy.location("pathname").should("eq", "/dashboard");
+
     cy.contains("Welcome to your Build Me dashboard.").should("be.visible");
   });
 
   it("shows the Users navigation link for an admin", () => {
-    cy.contains("Users").should("be.visible");
+    cy.get('nav[aria-label="Dashboard navigation"]')
+      .contains("Users")
+      .should("be.visible");
   });
 
   it("displays the authenticated user's email and role", () => {
@@ -109,7 +119,10 @@ describe("Admin dashboard layout", () => {
   });
 
   it("navigates to the Users page", () => {
-    cy.contains("Users").should("be.visible").click();
+    cy.get('nav[aria-label="Dashboard navigation"]')
+      .contains("Users")
+      .should("be.visible")
+      .click();
 
     cy.location("pathname").should("eq", "/dashboard/users");
     cy.contains("User management").should("be.visible");
@@ -127,4 +140,5 @@ describe("Admin dashboard layout", () => {
     cy.location("pathname").should("eq", "/login");
   });
 });
+
 export {};

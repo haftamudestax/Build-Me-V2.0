@@ -5,8 +5,8 @@ import { ReviewSummary } from "./ReviewSummary";
 import { TestimonialCard } from "./TestimonialCard";
 import { CaseStudyCard } from "./CaseStudyCard";
 import { caseStudies } from "./caseStudiesData";
-import { ComingSoonCard } from "./ComingSoonCard";
 import { CarouselNavigation } from "./CarouselNavigation";
+import { TestimonialsNavigation } from "./TestimonialsNavigation";
 
 import { summarizeReviews, testimonials } from "../../utils/testimonialsData";
 
@@ -45,9 +45,10 @@ function getSafePage(page: number, totalItems: number): number {
 export function Testimonials() {
   const [activeTab, setActiveTab] = useState<TabValue>("testimonials");
 
-  const [testimonialPage, setTestimonialPage] = useState<number>(0);
-  const [caseStudyPage, setCaseStudyPage] = useState<number>(0);
+  const [testimonialPage, setTestimonialPage] = useState(0);
+  const [caseStudyPage, setCaseStudyPage] = useState(0);
 
+  // Only approved, genuine testimonials are displayed.
   const genuineTestimonials = testimonials.filter(
     (testimonial) => !testimonial.isSample,
   );
@@ -76,7 +77,7 @@ export function Testimonials() {
 
   const safeCaseStudyPage = getSafePage(caseStudyPage, caseStudies.length);
 
-  const visibleTestimonials: TestimonialItem[] = getPageItems(
+  const visibleTestimonials = getPageItems(
     testimonialCards,
     safeTestimonialPage,
   );
@@ -108,10 +109,13 @@ export function Testimonials() {
         maxWidth: 1200,
         mx: "auto",
         px: { xs: 2, sm: 3 },
-        py: { xs: 6, md: 8 },
+        py: { xs: 2, md: 2 },
         boxSizing: "border-box",
       }}
     >
+      <TestimonialsNavigation />
+
+      {/* Section introduction */}
       <Box component="header" sx={{ mb: 4, textAlign: "center" }}>
         <Typography
           id="testimonials-title"
@@ -121,48 +125,65 @@ export function Testimonials() {
             fontWeight: 900,
             letterSpacing: "-0.04em",
             color: "var(--color-dark-yellow)",
-            font: "bold",
             mb: 1.5,
           }}
         >
-          Trusted Words. Real Experiences.
+          Real Work. Practical Solutions. Real Results.
         </Typography>
 
         <Typography
           variant="body1"
           color="text.secondary"
           sx={{
-            maxWidth: 630,
+            maxWidth: 750,
             mx: "auto",
             lineHeight: 1.8,
             fontSize: "1.05rem",
-            textAlign: "left",
+            textAlign: "center",
           }}
         >
-          Genuine feedback and experiences from the people and teams I've had
-          the pleasure of working with.
+          Explore experiences and project outcomes from collaborations across
+          software development, electrical engineering, engineering consultancy,
+          and technology solutions.
         </Typography>
       </Box>
 
+      {/* Review summary */}
       <Box sx={{ mb: 3 }}>
         <ReviewSummary summary={summary} />
       </Box>
-      <Box sx={{ borderBottom: 1, borderColor: "divider", mb: 3 }}>
+
+      {/* Section tabs */}
+      <Box sx={{ mb: 3, display: "flex", justifyContent: "center" }}>
         <Tabs
           value={activeTab}
           onChange={handleTabChange}
           aria-label="Testimonials and case studies"
-          variant="fullWidth"
           sx={{
+            "& .MuiTabs-flexContainer": {
+              justifyContent: "center",
+              flexWrap: "wrap",
+              gap: "16px !important",
+            },
             "& .MuiTab-root": {
               fontWeight: 700,
-              font: "bold",
+              bgcolor: "white",
+              color: "var(--color-black)",
+              border: "2px solid var(--color-black)",
+              borderRadius: "0.5rem",
+              px: 3,
+              mx: 1,
+              "&:hover": {
+                bgcolor: "var(--color-light-yellow)",
+                color: "var(--color-black)",
+              },
             },
             "& .MuiTab-root.Mui-selected": {
-              color: "var(--color-dark-yellow)",
+              bgcolor: "var(--color-dark-yellow)",
+              color: "var(--color-black)",
             },
             "& .MuiTabs-indicator": {
-              backgroundColor: "var(--color-light-yellow)",
+              display: "none",
             },
           }}
         >
@@ -181,6 +202,8 @@ export function Testimonials() {
           />
         </Tabs>
       </Box>
+
+      {/* Testimonials tab */}
       <Box
         role="tabpanel"
         id="testimonials-panel"
@@ -201,19 +224,14 @@ export function Testimonials() {
                 gap: 2.5,
               }}
             >
-              {visibleTestimonials.map((item) =>
-                item.type === "testimonial" ? (
-                  <TestimonialCard
-                    key={item.id}
-                    testimonial={item.testimonial}
-                  />
-                ) : (
-                  <ComingSoonCard
-                    key={item.id}
-                    title="More testimonials coming soon"
-                    description="More feedback and experiences from people I've worked with will be shared here."
-                  />
-                ),
+              {visibleTestimonials.map(
+                (item) =>
+                  item.type === "testimonial" && (
+                    <TestimonialCard
+                      key={item.id}
+                      testimonial={item.testimonial}
+                    />
+                  ),
               )}
             </Box>
 
@@ -226,7 +244,7 @@ export function Testimonials() {
         )}
       </Box>
 
-      {/* Case Studies Tab */}
+      {/* Case studies tab */}
       <Box
         role="tabpanel"
         id="case-studies-panel"

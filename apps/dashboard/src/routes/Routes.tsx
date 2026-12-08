@@ -17,6 +17,9 @@ import { DeliveryProjectAnalyticsPage } from "../pages/analytics/DeliveryProject
 import { MentorMeAnalyticsPage } from "../pages/analytics/MentorMeAnalyticsPage";
 import { CoffeeWithMeAnalyticsPage } from "../pages/analytics/CoffeeWithMeAnalyticsPage";
 import { OwnershipAuditAnalyticsPage } from "../pages/analytics/OwnershipAuditAnalyticsPage";
+import { TalkToUsAnalyticsPage } from "../pages/analytics/TalkToUsAnalyticsPage";
+import { FeedbackAnalyticsPage } from "../pages/analytics/FeedbackAnalyticsPage";
+import { FeedbackPage } from "../pages/feedback/FeedbackPage";
 
 function LoginPage() {
   return <LoginForm />;
@@ -105,6 +108,15 @@ export default function AppRoutes() {
               path="/dashboard/analytics/ownership-audit"
               element={<OwnershipAuditAnalyticsPage />}
             />
+            <Route
+              path="/dashboard/analytics/feedback"
+              element={<FeedbackAnalyticsPage />}
+            />
+            <Route
+              path="/dashboard/analytics/talk-to-us"
+              element={<TalkToUsAnalyticsPage />}
+            />
+            <Route path="/dashboard/feedback" element={<FeedbackPage />} />
           </Route>
         </Route>
       </Route>

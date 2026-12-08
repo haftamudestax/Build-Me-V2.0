@@ -38,7 +38,7 @@ export function HeroSection() {
         aria-hidden="true"
         sx={{
           position: "absolute",
-          top: 0,
+          top: -24,
           right: 0,
 
           bottom: "250px",
@@ -109,7 +109,7 @@ export function HeroSection() {
             alignItems: "end",
             columnGap: { xs: 4, md: 6, lg: 8 },
             rowGap: { xs: 6, md: 0 },
-            mb: { xs: 3, md: 4 },
+            mb: { xs: 14, md: 4 },
           }}
         >
           <Box
