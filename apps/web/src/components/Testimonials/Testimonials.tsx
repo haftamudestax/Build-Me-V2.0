@@ -5,7 +5,6 @@ import { ReviewSummary } from "./ReviewSummary";
 import { TestimonialCard } from "./TestimonialCard";
 import { CaseStudyCard } from "./CaseStudyCard";
 import { caseStudies } from "./caseStudiesData";
-import { ComingSoonCard } from "./ComingSoonCard";
 import { CarouselNavigation } from "./CarouselNavigation";
 import { TestimonialsNavigation } from "./TestimonialsNavigation";
 
