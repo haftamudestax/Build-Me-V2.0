@@ -1,14 +1,29 @@
-
 import {
   Router,
   type NextFunction,
   type Response,
 } from "express";
 
-import { createFeedback } from "../services/feedback.service";
-import { validateCreateFeedback } from "../validators/feedback.validator";
+import { requireAuth } from "../middleware/requireAuth";
+import { requireRole } from "../middleware/requireRole";
+import {
+  createFeedback,
+  deleteFeedback,
+  getFeedbackById,
+  listFeedback,
+  updateFeedbackStatus,
+} from "../services/feedback.service";
+import {
+  isValidFeedbackId,
+  parseListFeedbackQuery,
+  validateCreateFeedback,
+  validateUpdateFeedbackStatus,
+} from "../validators/feedback.validator";
 
 const router = Router();
+
+/** Staff-only feedback management. Mount at /api/admin/feedback. */
+export const feedbackAdminRouter = Router();
 
 /**
  * Maps known feedback service errors to HTTP responses.
@@ -35,10 +50,22 @@ function handleFeedbackError(
           "This idempotency key was already used for a different feedback submission.",
       });
 
+    case "FEEDBACK_NOT_FOUND":
+      return res.status(404).json({
+        error: "That feedback could not be found. It may have been deleted.",
+      });
+
     case "FEEDBACK_LOOKUP_FAILED":
     case "FEEDBACK_CREATION_FAILED":
       return res.status(500).json({
         error: "The feedback submission could not be completed.",
+      });
+
+    case "FEEDBACK_LIST_FAILED":
+    case "FEEDBACK_UPDATE_FAILED":
+    case "FEEDBACK_DELETE_FAILED":
+      return res.status(500).json({
+        error: "The feedback request could not be completed.",
       });
 
     default:
@@ -90,6 +117,73 @@ router.post("/", async (req, res, next) => {
         createdAt: feedback.createdAt,
       },
     });
+  } catch (error) {
+    return handleFeedbackError(error, res, next);
+  }
+});
+
+feedbackAdminRouter.use(requireAuth, requireRole);
+
+/** List feedback: ?limit&offset&type&status&category&search */
+feedbackAdminRouter.get("/", async (req, res, next) => {
+  const query = parseListFeedbackQuery(req.query);
+
+  if (!query.valid) {
+    return res.status(400).json({ error: query.error });
+  }
+
+  try {
+    return res.json({ data: await listFeedback(query.data) });
+  } catch (error) {
+    return handleFeedbackError(error, res, next);
+  }
+});
+
+feedbackAdminRouter.get("/:id", async (req, res, next) => {
+  if (!isValidFeedbackId(req.params.id)) {
+    return res.status(400).json({ error: "id must be a valid UUID." });
+  }
+
+  try {
+    return res.json({ data: await getFeedbackById(req.params.id) });
+  } catch (error) {
+    return handleFeedbackError(error, res, next);
+  }
+});
+
+/** Body: { "status": "approved" | "rejected" | "reviewed" | "resolved" | "submitted" } */
+feedbackAdminRouter.patch("/:id/status", async (req, res, next) => {
+  if (!isValidFeedbackId(req.params.id)) {
+    return res.status(400).json({ error: "id must be a valid UUID." });
+  }
+
+  const validation = validateUpdateFeedbackStatus(req.body);
+
+  if (!validation.valid) {
+    return res.status(400).json({ error: validation.error });
+  }
+
+  try {
+    const updated = await updateFeedbackStatus(
+      req.params.id,
+      validation.status,
+    );
+
+    return res.json({ data: updated });
+  } catch (error) {
+    return handleFeedbackError(error, res, next);
+  }
+});
+
+feedbackAdminRouter.delete("/:id", async (req, res, next) => {
+  if (!isValidFeedbackId(req.params.id)) {
+    return res.status(400).json({ error: "id must be a valid UUID." });
+  }
+
+  try {
+    await deleteFeedback(req.params.id);
+
+    return res.json({ data: { id: req.params.id } });
   } catch (error) {
     return handleFeedbackError(error, res, next);
   }

@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import {
   Alert,
   Box,
@@ -20,9 +20,26 @@ import {
 import { Modal } from "@build-me/ui";
 import { getAnalyticsConfig } from "@build-me/utils";
 
-type FeedbackType = "rating" | "nps" | "issue" | "suggestion" | "complaint";
-type FeedbackCategory = "business" | "platforms" | "partners";
+import { trackFeedback } from "./feedbackAnalytics";
+import {
+  FeedbackSubmitError,
+  submitFeedback,
+  type FeedbackCategory,
+  type FeedbackSubmission,
+  type FeedbackType,
+} from "./feedbackSubmit";
+
 type FeedbackStep = "type" | "details" | "confirmed";
+
+/** Form fields that a failed validation can name in analytics. */
+type FeedbackFormField =
+  | "type"
+  | "name"
+  | "email"
+  | "category"
+  | "rating"
+  | "npsScore"
+  | "comments";
 
 interface FeedbackFormData {
   type: FeedbackType | "";
@@ -32,18 +49,6 @@ interface FeedbackFormData {
   rating: number;
   npsScore: number | null;
   comments: string;
-}
-
-interface FeedbackResponse {
-  data?: {
-    id?: string;
-    reference?: string;
-    type?: string;
-    status?: string;
-    createdAt?: string;
-  };
-  error?: string;
-  message?: string;
 }
 
 interface GiveFeedbackModalProps {
@@ -124,6 +129,36 @@ function createIdempotencyKey(): string {
 
 function isValidEmail(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+}
+
+function isTextFeedbackType(type: FeedbackType | ""): boolean {
+  return type === "issue" || type === "suggestion" || type === "complaint";
+}
+
+/** Every field that currently fails validation, in form order. */
+function findInvalidFields(form: FeedbackFormData): FeedbackFormField[] {
+  const invalid: FeedbackFormField[] = [];
+
+  if (!form.type) invalid.push("type");
+  if (!form.name.trim()) invalid.push("name");
+  if (!form.email.trim() || !isValidEmail(form.email)) invalid.push("email");
+
+  if (form.type === "rating" && (form.rating < 1 || form.rating > 5)) {
+    invalid.push("rating");
+  }
+
+  if (
+    form.type === "nps" &&
+    (form.npsScore === null || form.npsScore < 0 || form.npsScore > 10)
+  ) {
+    invalid.push("npsScore");
+  }
+
+  if (isTextFeedbackType(form.type) && !form.comments.trim()) {
+    invalid.push("comments");
+  }
+
+  return invalid;
 }
 
 function FeedbackField({
@@ -343,10 +378,18 @@ export function GiveFeedbackModal({ open, onClose }: GiveFeedbackModalProps) {
   const [reference, setReference] = useState("");
   const [idempotencyKey, setIdempotencyKey] = useState(createIdempotencyKey);
 
+  // The type that has already reported "started", so it is sent only once.
+  const startedTypeRef = useRef<FeedbackType | "">("");
+
   function updateForm<K extends keyof FeedbackFormData>(
     field: K,
     value: FeedbackFormData[K],
   ): void {
+    if (form.type && startedTypeRef.current !== form.type) {
+      startedTypeRef.current = form.type;
+      trackFeedback("feedback.started", { type: form.type });
+    }
+
     setForm((current) => ({
       ...current,
       [field]: value,
@@ -357,6 +400,8 @@ export function GiveFeedbackModal({ open, onClose }: GiveFeedbackModalProps) {
   }
 
   function handleSelectType(type: FeedbackType): void {
+    trackFeedback("feedback.type_selected", { type });
+
     setForm((current) => ({
       ...current,
       type,
@@ -369,6 +414,12 @@ export function GiveFeedbackModal({ open, onClose }: GiveFeedbackModalProps) {
   }
 
   function validateDetails(): boolean {
+    const invalidFields = findInvalidFields(form);
+
+    if (invalidFields.length > 0) {
+      trackFeedback("feedback.validation_failed", { fields: invalidFields });
+    }
+
     if (!form.type) {
       setDetailsError("Please select a feedback type.");
       return false;
@@ -402,12 +453,7 @@ export function GiveFeedbackModal({ open, onClose }: GiveFeedbackModalProps) {
       return false;
     }
 
-    if (
-      (form.type === "issue" ||
-        form.type === "suggestion" ||
-        form.type === "complaint") &&
-      !form.comments.trim()
-    ) {
+    if (isTextFeedbackType(form.type) && !form.comments.trim()) {
       setDetailsError("Please provide some details before continuing.");
       return false;
     }
@@ -427,67 +473,70 @@ export function GiveFeedbackModal({ open, onClose }: GiveFeedbackModalProps) {
   }
 
   async function handleSubmit(): Promise<void> {
-    if (!validateDetails()) return;
+    if (!validateDetails() || !form.type) return;
 
+    const type = form.type;
     const visitorId = getAnalyticsConfig()?.visitorId;
 
     if (!visitorId) {
       setSubmitError(
         "Your visitor session could not be initialized. Please refresh the page and try again.",
       );
+      trackFeedback("feedback.submission_failed", {
+        type,
+        reason: "no_visitor",
+      });
       return;
     }
 
-    const payload = {
+    const comments = form.comments.trim();
+
+    const payload: FeedbackSubmission = {
       visitorId,
-      type: form.type,
+      type,
       ...(form.category ? { category: form.category } : {}),
       name: form.name.trim(),
       email: form.email.trim(),
-      ...(form.type === "rating" ? { rating: form.rating } : {}),
-      ...(form.type === "nps" ? { npsScore: form.npsScore } : {}),
-      ...(form.comments.trim() ? { comments: form.comments.trim() } : {}),
+      ...(type === "rating" ? { rating: form.rating } : {}),
+      ...(type === "nps" && form.npsScore !== null
+        ? { npsScore: form.npsScore }
+        : {}),
+      ...(comments ? { comments } : {}),
     };
 
     setIsSubmitting(true);
     setSubmitError("");
 
     try {
-      const response = await fetch("/api/feedback", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Idempotency-Key": idempotencyKey,
-        },
-        body: JSON.stringify(payload),
+      const feedbackReference = await submitFeedback(payload, idempotencyKey);
+
+      // Analytics gets the shape of the feedback, never the name, email or
+      // the comment text.
+      trackFeedback("feedback.submitted", {
+        type,
+        ...(form.category ? { category: form.category } : {}),
+        ...(type === "rating" ? { rating: form.rating } : {}),
+        ...(type === "nps" && form.npsScore !== null
+          ? { npsScore: form.npsScore }
+          : {}),
+        commentLength: comments.length,
       });
-
-      const result = (await response
-        .json()
-        .catch(() => ({}))) as FeedbackResponse;
-
-      if (!response.ok) {
-        throw new Error(
-          result.message ||
-            result.error ||
-            "We couldn't submit your feedback. Please try again.",
-        );
-      }
-
-      const feedbackReference = result.data?.reference || result.data?.id;
-
-      if (!feedbackReference) {
-        throw new Error("The feedback response did not include a reference.");
-      }
 
       setReference(feedbackReference);
       setStep("confirmed");
+      trackFeedback("feedback.confirmation_viewed", { type });
     } catch (error) {
+      const known = error instanceof FeedbackSubmitError ? error : null;
+
       setSubmitError(
         error instanceof Error
           ? error.message
           : "Something went wrong. Please try again.",
       );
+      trackFeedback("feedback.submission_failed", {
+        type,
+        reason: known?.code ?? "unknown",
+      });
     } finally {
       setIsSubmitting(false);
     }
@@ -495,6 +544,8 @@ export function GiveFeedbackModal({ open, onClose }: GiveFeedbackModalProps) {
 
   function handleClose(): void {
     if (isSubmitting) return;
+
+    trackFeedback("feedback.closed", { lastStep: step });
 
     onClose();
 
@@ -505,6 +556,7 @@ export function GiveFeedbackModal({ open, onClose }: GiveFeedbackModalProps) {
     setSubmitError("");
     setReference("");
     setIdempotencyKey(createIdempotencyKey());
+    startedTypeRef.current = "";
   }
 
   async function handleCopyReference(): Promise<void> {
@@ -527,33 +579,9 @@ export function GiveFeedbackModal({ open, onClose }: GiveFeedbackModalProps) {
     FEEDBACK_CATEGORIES.find((item) => item.value === form.category)?.label ??
     "Select a category";
 
-  const isTextFeedback =
-    form.type === "issue" ||
-    form.type === "suggestion" ||
-    form.type === "complaint";
+  const isTextFeedback = isTextFeedbackType(form.type);
 
-  const isDetailsStepValid = (() => {
-    if (!form.type) return false;
-    if (!form.name.trim()) return false;
-    if (!form.email.trim() || !isValidEmail(form.email)) return false;
-
-    if (form.type === "rating" && (form.rating < 1 || form.rating > 5)) {
-      return false;
-    }
-
-    if (
-      form.type === "nps" &&
-      (form.npsScore === null || form.npsScore < 0 || form.npsScore > 10)
-    ) {
-      return false;
-    }
-
-    if (isTextFeedback && !form.comments.trim()) {
-      return false;
-    }
-
-    return true;
-  })();
+  const isDetailsStepValid = findInvalidFields(form).length === 0;
 
   const stepNumber = step === "type" ? 1 : 2;
 

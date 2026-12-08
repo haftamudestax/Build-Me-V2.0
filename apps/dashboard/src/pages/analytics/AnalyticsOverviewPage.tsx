@@ -36,6 +36,18 @@ const analyticsSections = [
       "Review audit engagement, answer selections, completion rates, and results viewed.",
     to: "/dashboard/analytics/ownership-audit",
   },
+  {
+    title: "Talk To Us",
+    description:
+      "Review how visitors reach you: section views, WhatsApp and call clicks, messages sent, failures and form errors.",
+    to: "/dashboard/analytics/talk-to-us",
+  },
+  {
+    title: "Feedback Analytics",
+    description:
+      "Review your Net Promoter Score, average rating, and how feedback breaks down by area and type.",
+    to: "/dashboard/analytics/feedback",
+  },
 ];
 
 export function AnalyticsOverviewPage() {

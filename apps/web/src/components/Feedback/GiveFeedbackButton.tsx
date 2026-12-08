@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Button } from "@mui/material";
 import { MessageSquareText } from "lucide-react";
 
+import { trackFeedback } from "./feedbackAnalytics";
 import { GiveFeedbackModal } from "./GiveFeedbackModal";
 
 export function GiveFeedbackButton() {
@@ -9,6 +10,7 @@ export function GiveFeedbackButton() {
 
   function handleOpen(): void {
     setIsOpen(true);
+    trackFeedback("feedback.opened");
   }
 
   function handleClose(): void {

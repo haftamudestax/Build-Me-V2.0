@@ -58,8 +58,6 @@ const eventTypeByName: Record<string, AnalyticsEventType> = {
   "coffee_with_me.back_to_paths": "click",
 
   // Ownership Audit
-  // These types must match EXPECTED_EVENT_TYPES in:
-  // services/analytics/src/processing/ownership_audit.py
   "ownership_audit.selected": "click",
   "ownership_audit.started": "feature_use",
   "ownership_audit.answer_selected": "click",
@@ -93,6 +91,15 @@ const eventTypeByName: Record<string, AnalyticsEventType> = {
   "ownership_learning_circle.join_clicked": "click",
   "ownership_learning_circle.telegram_opened": "click",
   "ownership_learning_circle.back_to_paths": "click",
+  // Feedback
+  "feedback.opened": "click",
+  "feedback.type_selected": "click",
+  "feedback.started": "feature_use",
+  "feedback.validation_failed": "feature_use",
+  "feedback.submitted": "feature_use",
+  "feedback.submission_failed": "feature_use",
+  "feedback.confirmation_viewed": "view",
+  "feedback.closed": "click",
 
   // Talk To Us
   "talk_to_us.viewed": "view",
