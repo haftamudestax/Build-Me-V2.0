@@ -21,7 +21,7 @@ import CheckIcon from "@mui/icons-material/Check";
 import CloseIcon from "@mui/icons-material/Close";
 import MoreVertIcon from "@mui/icons-material/MoreVert";
 
-import { formatDateTime, formatLabel } from "../analytics/AnalyticsParts";
+import { formatDateTime, formatLabel } from "../analytics/analyticsUtils";
 import {
   npsGroup,
   statusColor,
