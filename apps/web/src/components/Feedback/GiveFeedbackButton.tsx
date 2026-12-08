@@ -16,6 +16,7 @@ export function GiveFeedbackButton() {
   function handleClose(): void {
     setIsOpen(false);
   }
+  //follow the design
 
   return (
     <>

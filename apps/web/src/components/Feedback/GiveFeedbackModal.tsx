@@ -69,6 +69,8 @@ interface FeedbackFieldProps {
   required?: boolean;
 }
 
+//follow the design
+
 interface ScoreSelectorProps {
   value: number | null;
   onChange: (value: number) => void;
