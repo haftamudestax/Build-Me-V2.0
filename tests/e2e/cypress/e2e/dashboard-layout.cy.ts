@@ -31,6 +31,8 @@ const adminProfile = {
   role: "admin",
 };
 
+const navigation = 'nav[aria-label="Dashboard navigation"]';
+
 function getSupabaseStorageKey(): string {
   const supabaseUrl = Cypress.env("supabaseUrl") as string | undefined;
 
@@ -87,19 +89,19 @@ describe("Admin dashboard layout", () => {
   });
 
   it("renders the dashboard layout", () => {
-    cy.get('nav[aria-label="Dashboard navigation"]').should("be.visible");
+    cy.get(navigation).should("be.visible");
 
-    cy.get('nav[aria-label="Dashboard navigation"]')
-      .contains("Dashboard")
+    cy.get(navigation)
+      .contains("Overview")
       .should("be.visible");
 
     cy.contains("Welcome to your Build Me dashboard.").should("be.visible");
   });
 
-  it("shows the Dashboard navigation link", () => {
-    cy.get('nav[aria-label="Dashboard navigation"]')
-      .contains("Dashboard")
+  it("shows the Overview navigation link", () => {
+    cy.get(`${navigation} a[href="/dashboard"]`)
       .should("be.visible")
+      .and("contain.text", "Overview")
       .click();
 
     cy.location("pathname").should("eq", "/dashboard");
@@ -107,10 +109,10 @@ describe("Admin dashboard layout", () => {
     cy.contains("Welcome to your Build Me dashboard.").should("be.visible");
   });
 
-  it("shows the Users navigation link for an admin", () => {
-    cy.get('nav[aria-label="Dashboard navigation"]')
-      .contains("Users")
-      .should("be.visible");
+  it("shows the Admin Management navigation link for an admin", () => {
+    cy.get(`${navigation} a[href="/dashboard/users"]`)
+      .should("be.visible")
+      .and("contain.text", "Admin Management");
   });
 
   it("displays the authenticated user's email and role", () => {
@@ -118,9 +120,8 @@ describe("Admin dashboard layout", () => {
     cy.contains("admin").should("be.visible");
   });
 
-  it("navigates to the Users page", () => {
-    cy.get('nav[aria-label="Dashboard navigation"]')
-      .contains("Users")
+  it("navigates to the Admin Management page", () => {
+    cy.get(`${navigation} a[href="/dashboard/users"]`)
       .should("be.visible")
       .click();
 
