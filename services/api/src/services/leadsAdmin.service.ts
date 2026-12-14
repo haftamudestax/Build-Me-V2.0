@@ -102,13 +102,17 @@ async function tableColumns(table: string): Promise<string[]> {
 }
 
 async function loadColumns(): Promise<LeadColumns> {
-  const entries = await Promise.all(
-    LEAD_SOURCES.map(
-      async (source) => [source, await tableColumns(LEAD_TABLES[source])] as const,
-    ),
-  );
+  const [quickWins, referral, talkToUs] = await Promise.all([
+    tableColumns(LEAD_TABLES.quick_wins),
+    tableColumns(LEAD_TABLES.referral),
+    tableColumns(LEAD_TABLES.talk_to_us),
+  ]);
 
-  return Object.fromEntries(entries) as LeadColumns;
+  return {
+    quick_wins: quickWins,
+    referral,
+    talk_to_us: talkToUs,
+  };
 }
 
 /** Leads from Get Quick Wins, Referrals and Talk To Us, newest first. */
