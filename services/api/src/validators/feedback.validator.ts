@@ -53,6 +53,19 @@ const IDEMPOTENCY_KEY_PATTERN = /^[A-Za-z0-9._:-]+$/;
 
 const MAX_COMMENTS_LENGTH = 5000;
 
+const DEFAULT_APPROVED_LIMIT = 12;
+const MAX_APPROVED_LIMIT = 50;
+
+export type ApprovedFeedbackQueryResult =
+  | {
+      valid: true;
+      limit: number;
+    }
+  | {
+      valid: false;
+      error: string;
+    };
+
 function isRecord(
   value: unknown,
 ): value is Record<string, unknown> {
@@ -564,4 +577,32 @@ export function parseListFeedbackQuery(
       ...(values.search ? { search: values.search } : {}),
     },
   };
+}
+
+
+
+
+
+
+export function parseApprovedFeedbackQuery(
+  query: unknown,
+): ApprovedFeedbackQueryResult {
+  const input = isRecord(query) ? query : {};
+  const result = readQueryValue(input, "limit");
+
+  if ("error" in result) {
+    return { valid: false, error: result.error };
+  }
+
+  const limit =
+    result.value === undefined ? DEFAULT_APPROVED_LIMIT : Number(result.value);
+
+  if (!Number.isInteger(limit) || limit < 1 || limit > MAX_APPROVED_LIMIT) {
+    return {
+      valid: false,
+      error: `limit must be an integer between 1 and ${MAX_APPROVED_LIMIT}.`,
+    };
+  }
+
+  return { valid: true, limit };
 }

@@ -49,20 +49,6 @@ export interface FeedbackListFilters {
   search: string;
 }
 
-export const STATUS_CHIP_COLOR = {
-  submitted: "warning",
-  reviewed: "info",
-  approved: "success",
-  rejected: "error",
-  resolved: "primary",
-} as const;
-
-export function statusColor(
-  status: string,
-): "warning" | "info" | "success" | "error" | "primary" | "default" {
-  return STATUS_CHIP_COLOR[status as keyof typeof STATUS_CHIP_COLOR] ?? "default";
-}
-
 export function typeLabel(type: string): string {
   return type === "nps" ? "NPS" : type.charAt(0).toUpperCase() + type.slice(1);
 }

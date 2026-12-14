@@ -3,7 +3,6 @@ import {
   Alert,
   Box,
   Button,
-  Chip,
   Dialog,
   DialogActions,
   DialogContent,
@@ -24,11 +23,12 @@ import MoreVertIcon from "@mui/icons-material/MoreVert";
 import { formatDateTime, formatLabel } from "../analytics/analyticsUtils";
 import {
   npsGroup,
-  statusColor,
   typeLabel,
   type AdminFeedback,
   type FeedbackStatus,
 } from "./feedbackTypes";
+
+import { StatusChip } from "./StatusChip";
 
 interface FeedbackDetailsDialogProps {
   feedback: AdminFeedback | null;
@@ -162,12 +162,7 @@ export function FeedbackDetailsDialog({
                 }}
               >
                 <Detail label="Status">
-                  <Chip
-                    size="small"
-                    label={formatLabel(feedback.status)}
-                    color={statusColor(feedback.status)}
-                    variant="outlined"
-                  />
+                  <StatusChip status={feedback.status} />
                 </Detail>
 
                 <Detail label="Type">
@@ -200,12 +195,17 @@ export function FeedbackDetailsDialog({
 
                 <Detail label="Rating">
                   {feedback.type === "rating" && feedback.rating !== null ? (
-                    <Rating
-                      value={feedback.rating}
-                      readOnly
-                      size="small"
-                      aria-label={`${feedback.rating} out of 5`}
-                    />
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                      <Rating
+                        value={feedback.rating}
+                        readOnly
+                        size="small"
+                        aria-label={`${feedback.rating} out of 5`}
+                      />
+                      <Typography variant="body2">
+                        {feedback.rating} / 5
+                      </Typography>
+                    </Box>
                   ) : feedback.type === "nps" && feedback.npsScore !== null ? (
                     <Typography variant="body2">
                       {feedback.npsScore} / 10 ({npsGroup(feedback.npsScore)})
@@ -327,11 +327,10 @@ export function FeedbackDetailsDialog({
               <Button
                 type="button"
                 variant="outlined"
-                color="error"
+                color="secondary"
                 startIcon={<CloseIcon />}
                 onClick={() => void changeStatus("rejected")}
                 disabled={busy || status === "rejected"}
-                sx={{ textTransform: "none", fontWeight: 700 }}
               >
                 {status === "rejected" ? "Rejected" : "Reject"}
               </Button>
@@ -339,11 +338,10 @@ export function FeedbackDetailsDialog({
               <Button
                 type="button"
                 variant="contained"
-                color="success"
+                color="primary"
                 startIcon={<CheckIcon />}
                 onClick={() => void changeStatus("approved")}
                 disabled={busy || status === "approved"}
-                sx={{ textTransform: "none", fontWeight: 700 }}
               >
                 {status === "approved" ? "Approved" : "Approve"}
               </Button>

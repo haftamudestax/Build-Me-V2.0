@@ -10,11 +10,13 @@ import {
   createFeedback,
   deleteFeedback,
   getFeedbackById,
+  listApprovedFeedback,
   listFeedback,
   updateFeedbackStatus,
 } from "../services/feedback.service";
 import {
   isValidFeedbackId,
+  parseApprovedFeedbackQuery,
   parseListFeedbackQuery,
   validateCreateFeedback,
   validateUpdateFeedbackStatus,
@@ -117,6 +119,29 @@ router.post("/", async (req, res, next) => {
         createdAt: feedback.createdAt,
       },
     });
+  } catch (error) {
+    return handleFeedbackError(error, res, next);
+  }
+});
+
+/**
+ * Public: approved feedback for the Testimonials section. No sign-in needed,
+ * and it never returns email addresses.
+ */
+router.get("/approved", async (req, res, next) => {
+  const query = parseApprovedFeedbackQuery(req.query);
+
+  if (!query.valid) {
+    return res.status(400).json({ error: query.error });
+  }
+
+  try {
+    const items = await listApprovedFeedback(query.limit);
+
+    // A new approval shows up within a minute.
+    res.set("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
+
+    return res.json({ data: { items } });
   } catch (error) {
     return handleFeedbackError(error, res, next);
   }

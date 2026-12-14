@@ -8,22 +8,12 @@ import { caseStudies } from "./caseStudiesData";
 import { CarouselNavigation } from "./CarouselNavigation";
 import { TestimonialsNavigation } from "./TestimonialsNavigation";
 
+import { useApprovedFeedback } from "../../hooks/useApprovedFeedback/useApprovedFeedback";
 import { summarizeReviews, testimonials } from "../../utils/testimonialsData";
 
 type TabValue = "testimonials" | "case-studies";
 
 const CARDS_PER_PAGE = 4;
-
-type TestimonialItem =
-  | {
-      type: "testimonial";
-      id: string;
-      testimonial: (typeof testimonials)[number];
-    }
-  | {
-      type: "coming-soon";
-      id: string;
-    };
 
 function getPageCount(totalItems: number): number {
   return Math.max(1, Math.ceil(totalItems / CARDS_PER_PAGE));
@@ -48,37 +38,33 @@ export function Testimonials() {
   const [testimonialPage, setTestimonialPage] = useState(0);
   const [caseStudyPage, setCaseStudyPage] = useState(0);
 
-  // Only approved, genuine testimonials are displayed.
+  const { items: approvedFeedback, loading: feedbackLoading } =
+    useApprovedFeedback();
+
+  // Only approved, genuine testimonials are displayed: the ones written here
+  // plus feedback you approved in the dashboard.
   const genuineTestimonials = testimonials.filter(
     (testimonial) => !testimonial.isSample,
   );
 
-  const summary = summarizeReviews(genuineTestimonials);
+  const allTestimonials = [...genuineTestimonials, ...approvedFeedback];
 
-  const testimonialCards: TestimonialItem[] = [
-    ...genuineTestimonials.map((testimonial) => ({
-      type: "testimonial" as const,
-      id: testimonial.id,
-      testimonial,
-    })),
-    {
-      type: "coming-soon" as const,
-      id: "coming-soon",
-    },
-  ];
+  // The average covers every star rating above, including the written
+  // testimonial's 5.
+  const summary = summarizeReviews(allTestimonials);
 
-  const testimonialPageCount = getPageCount(testimonialCards.length);
+  const testimonialPageCount = getPageCount(allTestimonials.length);
   const caseStudyPageCount = getPageCount(caseStudies.length);
 
   const safeTestimonialPage = getSafePage(
     testimonialPage,
-    testimonialCards.length,
+    allTestimonials.length,
   );
 
   const safeCaseStudyPage = getSafePage(caseStudyPage, caseStudies.length);
 
   const visibleTestimonials = getPageItems(
-    testimonialCards,
+    allTestimonials,
     safeTestimonialPage,
   );
 
@@ -92,7 +78,7 @@ export function Testimonials() {
   };
 
   const handleTestimonialPageChange = (page: number): void => {
-    setTestimonialPage(getSafePage(page, testimonialCards.length));
+    setTestimonialPage(getSafePage(page, allTestimonials.length));
   };
 
   const handleCaseStudyPageChange = (page: number): void => {
@@ -214,6 +200,7 @@ export function Testimonials() {
           <>
             <Box
               data-testid="testimonials-list"
+              aria-busy={feedbackLoading}
               sx={{
                 display: "grid",
                 gridTemplateColumns: {
@@ -224,15 +211,12 @@ export function Testimonials() {
                 gap: 2.5,
               }}
             >
-              {visibleTestimonials.map(
-                (item) =>
-                  item.type === "testimonial" && (
-                    <TestimonialCard
-                      key={item.id}
-                      testimonial={item.testimonial}
-                    />
-                  ),
-              )}
+              {visibleTestimonials.map((testimonial) => (
+                <TestimonialCard
+                  key={testimonial.id}
+                  testimonial={testimonial}
+                />
+              ))}
             </Box>
 
             <CarouselNavigation
