@@ -1,6 +1,23 @@
-import { Link } from "react-router-dom";
+import { Link as RouterLink } from "react-router-dom";
+import {
+  Box,
+  Card,
+  CardActionArea,
+  CardContent,
+  Link as MuiLink,
+  Typography,
+} from "@mui/material";
+import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 
-const analyticsSections = [
+import { BRAND } from "../../theme/dashboardTheme";
+
+interface AnalyticsSection {
+  title: string;
+  description: string;
+  to: string;
+}
+
+const analyticsSections: AnalyticsSection[] = [
   {
     title: "Navbar Analytics",
     description:
@@ -52,42 +69,139 @@ const analyticsSections = [
 
 export function AnalyticsOverviewPage() {
   return (
-    <main className="space-y-6">
-      <header>
-        <h1 className="text-2xl font-bold text-slate-900">
+    <Box
+      component="main"
+      sx={{ display: "flex", flexDirection: "column", gap: 3 }}
+    >
+      <Box component="header">
+        <Typography
+          component="h1"
+          sx={{
+            fontSize: {
+              xs: "1.25rem",
+              sm: "1.5rem",
+              md: "2rem",
+              lg: "3rem",
+            },
+            fontWeight: 700,
+            color: "var(--color-slate-400)",
+          }}
+        >
           Analytics Overview
-        </h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Monitor activity across your Build Me website.
-        </p>
-      </header>
+        </Typography>
+        <Typography
+          variant="body2"
+          sx={{
+            mt: 0.5,
+            color: "var(--color-light-yellow)",
+            fontWeight: 700,
+            fontSize: {
+              xs: "0.85rem",
+              sm: "1rem",
+              md: "1.25rem",
+              lg: "1.5rem",
+            },
+          }}
+        >
+          Monitor activities across the Build Me website.
+        </Typography>
+      </Box>
 
-      <section
+      <Box
+        component="section"
         aria-label="Analytics sections"
-        className="grid gap-4 md:grid-cols-2 xl:grid-cols-3"
+        sx={{
+          display: "grid",
+          gap: 2,
+          gridTemplateColumns: {
+            xs: "minmax(0, 1fr)",
+            md: "repeat(2, minmax(0, 1fr))",
+            xl: "repeat(3, minmax(0, 1fr))",
+          },
+        }}
       >
         {analyticsSections.map((section) => (
-          <article
+          <Card
             key={section.to}
-            className="flex flex-col rounded-lg border border-slate-200 bg-white p-5"
+            component="article"
+            variant="outlined"
+            sx={{
+              height: "100%",
+              display: "flex",
+              flexDirection: "column",
+              bgcolor: BRAND.white,
+              borderColor: "rgba(0, 0, 0, 0.15)",
+              borderTopWidth: 4,
+              borderTopColor: BRAND.lightYellow,
+              transition: "border-top-color 160ms ease, box-shadow 160ms ease",
+              "&:hover": {
+                borderTopColor: BRAND.darkYellow,
+                boxShadow: "0 6px 18px rgba(0, 0, 0, 0.08)",
+              },
+            }}
           >
-            <h2 className="text-lg font-semibold text-slate-900">
-              {section.title}
-            </h2>
-
-            <p className="mt-2 flex-1 text-sm text-slate-600">
-              {section.description}
-            </p>
-
-            <Link
+            <CardActionArea
+              component={RouterLink}
               to={section.to}
-              className="mt-4 inline-flex self-start text-sm font-semibold text-blue-700 hover:text-blue-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+              sx={{
+                height: "100%",
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "stretch",
+              }}
             >
-              View analytics →
-            </Link>
-          </article>
+              <CardContent
+                sx={{
+                  flex: 1,
+                  display: "flex",
+                  flexDirection: "column",
+                  p: 2.5,
+                }}
+              >
+                <Typography
+                  component="h2"
+                  variant="h6"
+                  sx={{ fontWeight: 600, color: BRAND.black }}
+                >
+                  {section.title}
+                </Typography>
+
+                <Typography
+                  variant="body2"
+                  sx={{
+                    mt: 1,
+                    flex: 1,
+                    color: "rgba(0, 0, 0, 0.65)",
+                  }}
+                >
+                  {section.description}
+                </Typography>
+
+                <MuiLink
+                  component="span"
+                  underline="always"
+                  sx={{
+                    mt: 2,
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 0.5,
+                    alignSelf: "flex-start",
+                    fontSize: "0.875rem",
+                    fontWeight: 600,
+                    color: BRAND.black,
+                    textDecorationColor: BRAND.darkYellow,
+                    textDecorationThickness: "2px",
+                    textUnderlineOffset: "4px",
+                  }}
+                >
+                  View analytics
+                  <ArrowForwardIcon sx={{ fontSize: "1rem" }} />
+                </MuiLink>
+              </CardContent>
+            </CardActionArea>
+          </Card>
         ))}
-      </section>
-    </main>
+      </Box>
+    </Box>
   );
 }

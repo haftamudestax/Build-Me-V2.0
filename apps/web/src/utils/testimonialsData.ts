@@ -60,10 +60,26 @@ export interface ReviewSummaryData {
 }
 
 export const DEFAULT_CATEGORIES: CategoryMetric[] = [
-  { key: "technicalExpertise", label: "Technical Expertise", score: 5 },
-  { key: "reliability", label: "Reliability", score: 5 },
-  { key: "collaboration", label: "Communication", score: 5 },
-  { key: "qualityOfWork", label: "Quality of Work", score: 5 },
+  {
+    key: "technicalExpertise",
+    label: "Technical Expertise",
+    score: FALLBACK_AVERAGE_RATING,
+  },
+  {
+    key: "reliability",
+    label: "Reliability",
+    score: FALLBACK_AVERAGE_RATING,
+  },
+  {
+    key: "collaboration",
+    label: "Communication",
+    score: FALLBACK_AVERAGE_RATING,
+  },
+  {
+    key: "qualityOfWork",
+    label: "Quality of Work",
+    score: FALLBACK_AVERAGE_RATING,
+  },
 ];
 
 export function summarizeReviews(items: Testimonial[]): ReviewSummaryData {
@@ -96,7 +112,10 @@ export function summarizeReviews(items: Testimonial[]): ReviewSummaryData {
     ratedCount,
     average,
     distribution,
-    categories: DEFAULT_CATEGORIES,
+    categories: DEFAULT_CATEGORIES.map((category) => ({
+      ...category,
+      score: average,
+    })),
     displayReviewText: `${items.length} ${
       items.length === 1 ? "Review" : "Reviews"
     }`,

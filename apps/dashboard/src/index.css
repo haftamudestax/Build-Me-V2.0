@@ -1,1 +1,72 @@
 @import "tailwindcss";
+
+@source "../../../packages/ui/src/**/*.{ts,tsx}";
+
+@theme static {
+    --color-*: initial;
+
+    --color-dark-yellow: #d99b16;
+    --color-light-yellow: #f7b733;
+    --color-black: #000000;
+    --color-white: #ffffff;
+
+    --color-slate-50: color-mix(in srgb, var(--color-light-yellow) 6%, var(--color-white));
+
+    --color-slate-100: color-mix(in srgb, var(--color-light-yellow) 14%, var(--color-white));
+
+    --color-slate-200: color-mix(in srgb, var(--color-black) 14%, var(--color-white));
+
+    --color-slate-300: color-mix(in srgb, var(--color-black) 26%, var(--color-white));
+
+    --color-slate-400: color-mix(in srgb, var(--color-black) 46%, var(--color-white));
+    
+    --color-slate-500: color-mix(in srgb, var(--color-black) 62%, var(--color-white));
+    --color-slate-600: color-mix(in srgb, var(--color-black) 72%, var(--color-white));
+    --color-slate-700: color-mix(in srgb, var(--color-black) 82%, var(--color-white));
+    --color-slate-800: color-mix(in srgb, var(--color-black) 92%, var(--color-white));
+    --color-slate-900: var(--color-black);
+
+    --color-sky-50: color-mix(in srgb, var(--color-light-yellow) 8%, var(--color-white));
+    --color-sky-100: color-mix(in srgb, var(--color-light-yellow) 22%, var(--color-white));
+    --color-sky-500: var(--color-light-yellow);
+    --color-sky-600: var(--color-light-yellow);
+    --color-sky-700: var(--color-black);
+    --color-sky-800: var(--color-black);
+
+    --color-blue-50: color-mix(in srgb, var(--color-light-yellow) 8%, var(--color-white));
+    --color-blue-100: color-mix(in srgb, var(--color-light-yellow) 22%, var(--color-white));
+    --color-blue-600: var(--color-light-yellow);
+    --color-blue-700: var(--color-black);
+    --color-blue-800: var(--color-black);
+    --color-blue-900: var(--color-black);
+
+    --color-red-50: color-mix(in srgb, var(--color-light-yellow) 12%, var(--color-white));
+    --color-red-100: color-mix(in srgb, var(--color-light-yellow) 22%, var(--color-white));
+    --color-red-200: color-mix(in srgb, var(--color-black) 30%, var(--color-white));
+    --color-red-600: var(--color-black);
+    --color-red-700: var(--color-black);
+    --color-red-800: var(--color-black);
+
+    --color-amber-50: color-mix(in srgb, var(--color-light-yellow) 12%, var(--color-white));
+    --color-amber-100: color-mix(in srgb, var(--color-light-yellow) 26%, var(--color-white));
+    --color-amber-200: var(--color-dark-yellow);
+    --color-amber-800: var(--color-black);
+    --color-amber-900: var(--color-black);
+
+    --color-green-50: color-mix(in srgb, var(--color-light-yellow) 10%, var(--color-white));
+    --color-green-100: color-mix(in srgb, var(--color-light-yellow) 22%, var(--color-white));
+    --color-green-600: var(--color-black);
+    --color-green-700: var(--color-black);
+    --color-green-800: var(--color-black);
+}
+
+@layer base {
+    :root {
+        color-scheme: light;
+    }
+
+    body {
+        color: var(--color-black);
+        background-color: var(--color-slate-50);
+    }
+}

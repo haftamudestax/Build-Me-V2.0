@@ -4,7 +4,6 @@ import {
   Alert,
   Box,
   Button,
-  Chip,
   Dialog,
   DialogActions,
   DialogContent,
@@ -39,11 +38,11 @@ import {
   FEEDBACK_STATUSES,
   FEEDBACK_TYPES,
   scoreLabel,
-  statusColor,
   typeLabel,
   type AdminFeedback,
   type FeedbackStatus,
 } from "./feedbackTypes";
+import { StatusChip } from "./StatusChip";
 
 interface NumberedFeedback extends AdminFeedback {
   serial: number;
@@ -149,8 +148,41 @@ export function FeedbackPage() {
   return (
     <Box component="main">
       <PageHeader
-        title="Feedback"
-        description="Everything customers have told you. Open a row to approve, reject or manage it."
+        title={
+          <Box
+            component="span"
+            sx={{
+              display: "inline-block",
+              color: "var(--color-light-yellow)",
+              backgroundColor: "rgba(255, 215, 0, 0.08)",
+              border: "1px solid var(--color-dark-yellow)",
+              borderRadius: "999px",
+              fontStyle: "normal",
+              fontSize: { xs: "1.25rem", sm: "1.65rem", md: "2rem" },
+              fontWeight: 700,
+              lineHeight: 1.25,
+              letterSpacing: "-0.02em",
+              px: 2.5,
+              py: 1,
+              mt: 0.75,
+            }}
+          >
+            Feedbacks
+          </Box>
+        }
+        description={
+          <Box
+            component="span"
+            sx={{
+              color: "var(--color-dark-yellow)",
+              fontStyle: "italic",
+              fontSize: "1rem",
+            }}
+          >
+            All feedbacks from customers. Open a row to approve, reject or
+            manage it.
+          </Box>
+        }
         actions={
           <>
             <Button
@@ -300,14 +332,7 @@ export function FeedbackPage() {
           {
             key: "status",
             header: "Status",
-            render: (row) => (
-              <Chip
-                size="small"
-                label={formatLabel(row.status)}
-                color={statusColor(row.status)}
-                variant="outlined"
-              />
-            ),
+            render: (row) => <StatusChip status={row.status} />,
           },
           {
             key: "name",

@@ -79,10 +79,12 @@ export function ReviewSummary({
         </Typography>
 
         <Rating
-          value={5}
+          value={average}
+          precision={0.1}
+          max={5}
           readOnly
           size="medium"
-          getLabelText={() => "5 out of 5 stars"}
+          getLabelText={(value) => `${value.toFixed(1)} out of 5 stars`}
           sx={{ my: 0.5, color: "#F59E0B" }}
         />
 

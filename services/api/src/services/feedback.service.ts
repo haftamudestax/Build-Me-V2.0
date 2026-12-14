@@ -6,6 +6,7 @@ import type {
   FeedbackStatus,
   ListFeedbackFilters,
 } from "../validators/feedback.validator";
+import { toDisplayName } from "./feedback-display";
 
 export interface CreatedFeedback {
   id: string;
@@ -512,5 +513,58 @@ export async function deleteFeedback(id: string): Promise<void> {
     if (result.rowCount === 0) {
       throw new Error("FEEDBACK_NOT_FOUND");
     }
+  });
+}
+
+
+
+/** What the public website may show. Never includes an email address. */
+export interface PublicFeedback {
+  id: string;
+  type: "rating" | "nps";
+  category: string | null;
+  /** Stars (1 to 5). Only rating feedback has one. */
+  rating: number | null;
+  quote: string;
+  displayName: string;
+  createdAt: Date;
+}
+
+interface PublicFeedbackRow {
+  id: string;
+  type: string;
+  category: string | null;
+  rating: number | null;
+  comments: string;
+  name: string | null;
+  created_at: Date;
+}
+
+/** Approved feedback with a comment, newest first, for the public site. */
+export async function listApprovedFeedback(
+  limit: number,
+): Promise<PublicFeedback[]> {
+  return runAdminOperation("FEEDBACK_LIST_FAILED", async () => {
+    const result = await pool.query<PublicFeedbackRow>(
+      `SELECT id, type, category, rating, comments, name, created_at
+       FROM feedback
+       WHERE status = 'approved'
+         AND type IN ('rating', 'nps')
+         AND comments IS NOT NULL
+         AND BTRIM(comments) <> ''
+       ORDER BY created_at DESC, id
+       LIMIT $1`,
+      [limit],
+    );
+
+    return result.rows.map((row) => ({
+      id: row.id,
+      type: row.type === "nps" ? "nps" : "rating",
+      category: row.category,
+      rating: row.type === "rating" ? row.rating : null,
+      quote: row.comments.trim(),
+      displayName: toDisplayName(row.name),
+      createdAt: row.created_at,
+    }));
   });
 }
