@@ -27,7 +27,7 @@ import {
   QueryError,
   SimpleTable,
 } from "../analytics/AnalyticsParts";
-import {formatDateTime,formatLabel} from "../analytics/analyticsUtils"
+import { formatDateTime, formatLabel } from "../analytics/analyticsUtils";
 import { RoleChip } from "./RoleChip";
 import { UserDetailsDialog } from "./UserDetailsDialog";
 import {
@@ -139,8 +139,51 @@ export function UsersPage() {
   return (
     <Box component="main">
       <PageHeader
-        title="Users"
-        description="Everyone who can sign in to this dashboard. A person's role decides what they can see."
+        title={
+          <Box>
+            <Typography
+              component="h1"
+              sx={{
+                display: "inline-block",
+                color: "var(--color-light-yellow)",
+                backgroundColor: "rgba(217, 155, 22, 0.12)",
+                border: "1px solid var(--color-dark-yellow)",
+                borderRadius: "999px",
+                fontStyle: "normal",
+                fontSize: { xs: "1.25rem", sm: "1.65rem", md: "2rem" },
+                fontWeight: 700,
+                lineHeight: 1.25,
+                letterSpacing: "-0.02em",
+                px: 2.5,
+                py: 1,
+                mt: 0.75,
+              }}
+            >
+              Users
+            </Typography>
+          </Box>
+        }
+        description={
+          <Box>
+            <Typography
+              variant="body2"
+              sx={{
+                mt: 0.5,
+                color: "var(--color-light-yellow)",
+                fontWeight: 700,
+                fontSize: {
+                  xs: "0.85rem",
+                  sm: "1rem",
+                  md: "1.25rem",
+                  lg: "1.5rem",
+                },
+              }}
+            >
+              Everyone who can sign in to this dashboard. A person's role
+              decides what they can see.
+            </Typography>
+          </Box>
+        }
         actions={
           <Button
             type="button"
