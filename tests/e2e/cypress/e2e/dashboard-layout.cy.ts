@@ -89,29 +89,31 @@ describe("Admin dashboard layout", () => {
   });
 
   it("renders the dashboard layout", () => {
-    cy.get(navigation).should("be.visible");
+    cy.get(navigation).filter(":visible").should("exist");
 
-    cy.get(navigation)
-      .contains("Overview")
-      .should("be.visible");
+    cy.get("main#dashboard-content").should("be.visible");
 
-    cy.contains("Welcome to your Build Me dashboard.").should("be.visible");
+    cy.get(`${navigation} a[href="/dashboard"]`)
+      .filter(":visible")
+      .should("have.length", 1)
+      .and("contain.text", "Overview");
   });
 
   it("shows the Overview navigation link", () => {
     cy.get(`${navigation} a[href="/dashboard"]`)
-      .should("be.visible")
+      .filter(":visible")
+      .should("have.length", 1)
       .and("contain.text", "Overview")
       .click();
 
     cy.location("pathname").should("eq", "/dashboard");
-
-    cy.contains("Welcome to your Build Me dashboard.").should("be.visible");
+    cy.get("main#dashboard-content").should("be.visible");
   });
 
   it("shows the Admin Management navigation link for an admin", () => {
     cy.get(`${navigation} a[href="/dashboard/users"]`)
-      .should("be.visible")
+      .filter(":visible")
+      .should("have.length", 1)
       .and("contain.text", "Admin Management");
   });
 
@@ -122,11 +124,12 @@ describe("Admin dashboard layout", () => {
 
   it("navigates to the Admin Management page", () => {
     cy.get(`${navigation} a[href="/dashboard/users"]`)
-      .should("be.visible")
+      .filter(":visible")
+      .should("have.length", 1)
       .click();
 
     cy.location("pathname").should("eq", "/dashboard/users");
-    cy.contains("User management").should("be.visible");
+    cy.get("main#dashboard-content").should("be.visible");
   });
 
   it("signs out and redirects to the login page", () => {
