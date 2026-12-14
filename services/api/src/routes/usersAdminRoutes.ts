@@ -1,3 +1,4 @@
+
 import { Router, type Request } from "express";
 
 import { requireAuth } from "../middleware/requireAuth";
@@ -17,10 +18,36 @@ const router = Router();
 
 router.use(requireAuth, requireRole);
 
+/**
+ * Extracts a Bearer token without using a potentially vulnerable regex
+ * against user-provided authorization header data.
+ */
 function bearerToken(req: Request): string | null {
-  const match = /^Bearer\s+(.+)$/i.exec(req.get("authorization") ?? "");
+  const authorization = req.get("authorization")?.trim();
 
-  return match ? match[1] : null;
+  if (!authorization) {
+    return null;
+  }
+
+  const separatorIndex = authorization.search(/\s/);
+
+  if (separatorIndex === -1) {
+    return null;
+  }
+
+  const scheme = authorization.slice(0, separatorIndex);
+
+  const token = authorization.slice(separatorIndex).trim();
+
+  if (
+    scheme.toLowerCase() !== "bearer" ||
+    !token ||
+    /\s/.test(token)
+  ) {
+    return null;
+  }
+
+  return token;
 }
 
 function statusFor(error: unknown): { status: number; message: string } {
@@ -33,19 +60,22 @@ function statusFor(error: unknown): { status: number; message: string } {
         message:
           "User management is not set up. The API needs SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.",
       };
+
     case "USERS_UNAUTHENTICATED":
       return { status: 401, message: "Please sign in again." };
+
     case "USER_NOT_FOUND":
       return {
         status: 404,
         message: "That user could not be found. They may already be deleted.",
       };
+
     default:
       return { status: 500, message: "The request could not be completed." };
   }
 }
 
-/** ?limit&offset&search&role */
+/** GET /?limit&offset&search&role */
 router.get("/", async (req, res) => {
   const query = parseUsersListQuery(req.query);
 
@@ -62,7 +92,9 @@ router.get("/", async (req, res) => {
   try {
     const actorId = await resolveActorId(token);
 
-    return res.json({ data: await listAdminUsers(actorId, query.data) });
+    return res.json({
+      data: await listAdminUsers(actorId, query.data),
+    });
   } catch (error) {
     const { status, message } = statusFor(error);
 
