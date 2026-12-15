@@ -45,7 +45,6 @@ jobs:
         run: pnpm add --global vercel
 
       - name: Pull Vercel Production Environment
-        working-directory: apps/web
         run: |
           vercel pull \
             --yes \
@@ -57,7 +56,6 @@ jobs:
           VERCEL_PROJECT_ID: ${{ secrets.WEB_PROJECT_ID }}
 
       - name: Build Production
-        working-directory: apps/web
         run: |
           vercel build \
             --prod \
@@ -68,7 +66,6 @@ jobs:
           VERCEL_PROJECT_ID: ${{ secrets.WEB_PROJECT_ID }}
 
       - name: Deploy Production
-        working-directory: apps/web
         run: |
           vercel deploy \
             --prebuilt \
