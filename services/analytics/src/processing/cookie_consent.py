@@ -31,7 +31,8 @@ ALLOWED_METADATA_FIELDS = {
     "destination_route",
 }
 
-SOURCES = {"banner", "preferences", "footer", "policy_page"}
+SOURCES = {"banner", "preferences", "footer", "policy_page", "floating_button"}
+
 PUSH_PERMISSIONS = {"default", "granted", "denied", "unsupported"}
 BANNER_REASONS = {"first_visit", "expired", "policy_updated"}
 POLICY_VERSION_PATTERN = re.compile(r"^\d{1,3}\.\d{1,3}$")

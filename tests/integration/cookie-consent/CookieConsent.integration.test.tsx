@@ -10,13 +10,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   CookieConsent,
-  CookieSettingsButton,
+  CookieSettingsLink,
 } from "../../../apps/web/src/components/CookieConsent";
 import { buildConsentCookie } from "../../../apps/web/src/components/CookieConsent/consentCookie";
 import {
   ACCEPT_ALL,
   buildRecord,
-  serializeConsent,
 } from "../../../apps/web/src/components/CookieConsent/consentModel";
 import {
   getAnalyticsDecision,
@@ -52,17 +51,19 @@ function saveCookie(overrides: Record<string, unknown> = {}): void {
   reloadConsentFromCookie();
 }
 
-function renderConsent() {
+function renderConsent(extra?: React.ReactNode) {
   return render(
     <MemoryRouter>
       <CookieConsent />
-      <CookieSettingsButton />
+      {extra}
     </MemoryRouter>,
   );
 }
 
 const banner = () =>
   screen.queryByRole("region", { name: "Your cookie choices" });
+const settingsButton = () =>
+  screen.queryByRole("button", { name: "Cookie settings" });
 
 describe("the cookie banner", () => {
   beforeEach(() => {
@@ -214,28 +215,6 @@ describe("the cookie banner", () => {
     expect(getAnalyticsDecision()).toBe("undecided");
   });
 
-  it("lets the visitor change their mind from the footer, starting from their choice", async () => {
-    saveCookie({ analytics: true, push: false });
-
-    renderConsent();
-    fireEvent.click(screen.getByRole("button", { name: "Cookie settings" }));
-
-    expect(
-      await screen.findByRole("dialog", { name: "Cookie preferences" }),
-    ).toBeInTheDocument();
-    expect(screen.getByLabelText("Analytics")).toBeChecked();
-    expect(screen.getByLabelText("Push notifications")).not.toBeChecked();
-
-    fireEvent.click(screen.getByRole("button", { name: "Reject all" }));
-
-    await waitFor(() => expect(getAnalyticsDecision()).toBe("denied"));
-    expect(mockTrackEvent).toHaveBeenCalledWith(
-      "cookie_consent.preferences_opened",
-      { source: "footer" },
-      "cookie_consent",
-    );
-  });
-
   it("asks the browser for notifications only when the visitor presses the button", async () => {
     const requestPermission = vi.fn().mockResolvedValue("granted");
 
@@ -276,5 +255,111 @@ describe("the cookie banner", () => {
       await screen.findByText("Your browser does not support notifications."),
     ).toBeInTheDocument();
     expect(screen.getByLabelText("Push notifications")).toBeDisabled();
+  });
+});
+
+describe("the floating cookie settings button", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    clearCookie();
+  });
+
+  afterEach(() => {
+    cleanup();
+    clearCookie();
+  });
+
+  it("stays away while the banner is showing", () => {
+    renderConsent();
+
+    expect(banner()).toBeInTheDocument();
+    expect(settingsButton()).not.toBeInTheDocument();
+  });
+
+  it("appears once the visitor has chosen, fixed at the bottom left", () => {
+    renderConsent();
+
+    fireEvent.click(screen.getByRole("button", { name: "Reject all" }));
+
+    const button = settingsButton();
+
+    expect(button).toBeInTheDocument();
+    expect(button).toHaveStyle({ position: "fixed", left: "16px" });
+  });
+
+  it("is there from the start for a visitor who already chose", () => {
+    saveCookie();
+
+    renderConsent();
+
+    expect(settingsButton()).toBeInTheDocument();
+  });
+
+  it("opens the preferences starting from the saved choice, and says where from", async () => {
+    saveCookie({ analytics: true, push: false });
+
+    renderConsent();
+    fireEvent.click(screen.getByRole("button", { name: "Cookie settings" }));
+
+    expect(
+      await screen.findByRole("dialog", { name: "Cookie preferences" }),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText("Analytics")).toBeChecked();
+    expect(screen.getByLabelText("Push notifications")).not.toBeChecked();
+
+    fireEvent.click(screen.getByRole("button", { name: "Reject all" }));
+
+    await waitFor(() => expect(getAnalyticsDecision()).toBe("denied"));
+    expect(mockTrackEvent).toHaveBeenCalledWith(
+      "cookie_consent.preferences_opened",
+      { source: "floating_button" },
+      "cookie_consent",
+    );
+  });
+
+  it("returns after the visitor changes their choice", async () => {
+    saveCookie();
+
+    renderConsent();
+    fireEvent.click(screen.getByRole("button", { name: "Cookie settings" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Reject all" }));
+
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
+    expect(settingsButton()).toBeInTheDocument();
+  });
+});
+
+describe("the inline cookie settings link", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    saveCookie();
+  });
+
+  afterEach(() => {
+    cleanup();
+    clearCookie();
+  });
+
+  it("opens the preferences and says it came from the page it sits on", async () => {
+    renderConsent(
+      <CookieSettingsLink from="policy_page">
+        Change my cookie settings
+      </CookieSettingsLink>,
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Change my cookie settings" }),
+    );
+
+    expect(
+      await screen.findByRole("dialog", { name: "Cookie preferences" }),
+    ).toBeInTheDocument();
+    expect(mockTrackEvent).toHaveBeenCalledWith(
+      "cookie_consent.preferences_opened",
+      { source: "policy_page" },
+      "cookie_consent",
+    );
   });
 });

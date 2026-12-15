@@ -20,7 +20,7 @@ import {
   POLICY_LAST_UPDATED,
   POLICY_VERSION,
 } from "./consentConfig";
-import { CookieSettingsButton } from "./CookieSettingsButton";
+import { CookieSettingsLink } from "./";
 
 const categoryLabel = (id: string): string =>
   CATEGORIES.find((category) => category.id === id)?.label ?? id;
@@ -78,9 +78,9 @@ export function CookiePolicyPage() {
           ))}
         </Box>
 
-        <CookieSettingsButton from="policy_page" variant="contained">
+        <CookieSettingsLink from="policy_page" variant="contained">
           Change my cookie settings
-        </CookieSettingsButton>
+        </CookieSettingsLink>
       </Box>
 
       <Box component="section" sx={{ mb: 4 }}>

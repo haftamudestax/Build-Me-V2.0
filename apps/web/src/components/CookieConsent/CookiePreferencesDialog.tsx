@@ -107,6 +107,28 @@ export function CookiePreferencesDialog() {
       onChange={(event) =>
         setDraft((current) => ({ ...current, [id]: event.target.checked }))
       }
+      sx={{
+        "& .MuiSwitch-switchBase": {
+          color: "var(--color-light-yellow, #fef08a)",
+          "&.Mui-checked": {
+            color: "var(--color-light-yellow, #fef08a)",
+            "& + .MuiSwitch-track": {
+              backgroundColor: "var(--color-light-yellow, #fef08a)",
+              opacity: 0.55,
+            },
+          },
+          "&.Mui-checked:hover": {
+            backgroundColor: "rgba(254, 240, 138, 0.14)",
+          },
+        },
+        "& .MuiSwitch-thumb": {
+          backgroundColor: "currentColor",
+        },
+        "& .MuiSwitch-track": {
+          backgroundColor: "rgba(148, 163, 184, 0.45)",
+          opacity: 1,
+        },
+      }}
     />
   );
 
@@ -121,7 +143,30 @@ export function CookiePreferencesDialog() {
     >
       <DialogTitle
         id="cookie-preferences-title"
-        sx={{ display: "flex", justifyContent: "space-between", gap: 2 }}
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 2,
+          px: 3,
+          py: 2,
+          fontWeight: 700,
+          fontSize: "1.15rem",
+          letterSpacing: "-0.01em",
+          color: "var(--color-light-yellow, #fef08a)",
+          "& .MuiIconButton-root": {
+            color: "rgba(254, 240, 138, 0.75)",
+            borderRadius: 2,
+            transition: "all 150ms ease",
+            "&:hover": {
+              color: "var(--color-light-yellow, #fef08a)",
+              bgcolor: "rgba(251, 191, 36, 0.14)",
+            },
+            "&:active": {
+              transform: "scale(0.95)",
+            },
+          },
+        }}
       >
         Cookie preferences
         <IconButton
@@ -145,7 +190,7 @@ export function CookiePreferencesDialog() {
               key={category.id}
               sx={{
                 p: 2,
-                border: "1px solid",
+                border: "2px solid",
                 borderColor: "divider",
                 borderRadius: 1,
               }}
@@ -167,11 +212,21 @@ export function CookiePreferencesDialog() {
                 </Box>
               ) : (
                 <FormControlLabel
-                  sx={{ m: 0, width: "100%", justifyContent: "space-between" }}
+                  sx={{
+                    m: 0,
+                    width: "100%",
+                    justifyContent: "space-between",
+                  }}
                   labelPlacement="start"
                   control={switchFor(category.id as "analytics" | "push")}
                   label={
-                    <Typography component="span" sx={{ fontWeight: 800 }}>
+                    <Typography
+                      component="span"
+                      sx={{
+                        fontWeight: 800,
+                        color: "var(--color-light-yellow)",
+                      }}
+                    >
                       {category.label}
                     </Typography>
                   }
@@ -180,7 +235,7 @@ export function CookiePreferencesDialog() {
 
               <Typography
                 variant="body2"
-                color="text.secondary"
+                color="var(--color-light-yellow)"
                 sx={{ mt: 0.75, lineHeight: 1.6 }}
               >
                 {category.description}
@@ -198,7 +253,30 @@ export function CookiePreferencesDialog() {
                       variant="outlined"
                       onClick={() => void handleAllowInBrowser()}
                       disabled={asking}
-                      sx={{ mt: 1 }}
+                      sx={{
+                        mt: 1,
+                        textTransform: "none",
+                        fontWeight: 500,
+                        fontSize: "0.875rem",
+                        borderRadius: "999px",
+                        px: 2.25,
+                        py: 0.8,
+                        borderColor: "var(--color-light-yellow)",
+                        color: "var(--color-dark-yellow)",
+                        bgcolor: "transparent",
+                        transition:
+                          "background-color 160ms ease, border-color 160ms ease",
+                        "&:hover": {
+                          borderColor: "rgba(251, 191, 36, 0.65)",
+                          bgcolor: "rgba(251, 191, 36, 0.08)",
+                        },
+                        "&.Mui-disabled": {
+                          opacity: 1,
+                          borderColor: "rgba(148, 163, 184, 0.2)",
+                          color: "rgba(148, 163, 184, 0.65)",
+                          bgcolor: "rgba(148, 163, 184, 0.05)",
+                        },
+                      }}
                     >
                       {asking
                         ? "Waiting for your browser…"
@@ -220,13 +298,78 @@ export function CookiePreferencesDialog() {
       </DialogContent>
 
       <DialogActions sx={{ px: 3, py: 2, gap: 1, flexWrap: "wrap" }}>
-        <Button type="button" variant="outlined" onClick={handleRejectAll}>
+        <Button
+          type="button"
+          variant="outlined"
+          onClick={handleRejectAll}
+          sx={{
+            textTransform: "none",
+            fontWeight: 600,
+            borderRadius: 2,
+            px: 2.25,
+            py: 0.85,
+            backdropFilter: "blur(8px)",
+            borderColor: "rgba(148, 163, 184, 0.35)",
+            color: "inherit",
+            transition: "all 180ms cubic-bezier(0.22, 1, 0.36, 1)",
+            "&:hover": {
+              borderColor: "rgba(148, 163, 184, 0.75)",
+              bgcolor: "rgba(148, 163, 184, 0.12)",
+              boxShadow: "0 6px 18px rgba(0, 0, 0, 0.18)",
+            },
+          }}
+        >
           Reject all
         </Button>
-        <Button type="button" variant="outlined" onClick={handleAcceptAll}>
+        <Button
+          type="button"
+          variant="contained"
+          onClick={handleAcceptAll}
+          sx={{
+            textTransform: "none",
+            fontWeight: 600,
+            borderRadius: 2,
+            px: 2.5,
+            py: 0.85,
+            bgcolor: "var(--color-amber-400, #fbbf24)",
+            color: "#1c1917",
+            boxShadow: "0 2px 8px rgba(251, 191, 36, 0.25)",
+            transition: "all 160ms ease",
+            "&:hover": {
+              bgcolor: "var(--color-amber-300, #fcd34d)",
+              boxShadow: "0 6px 16px rgba(251, 191, 36, 0.35)",
+              transform: "translateY(-1px)",
+            },
+            "&:active": {
+              transform: "translateY(0)",
+            },
+          }}
+        >
           Accept all
         </Button>
-        <Button type="button" variant="contained" onClick={handleSave}>
+        <Button
+          type="button"
+          variant="contained"
+          onClick={handleSave}
+          disableElevation
+          sx={{
+            textTransform: "none",
+            fontWeight: 600,
+            borderRadius: 2,
+            px: 2.5,
+            py: 0.85,
+            bgcolor: "var(--color-amber-500, #f59e0b)",
+            color: "#1c1917",
+            transition: "all 160ms ease",
+            "&:hover": {
+              bgcolor: "var(--color-amber-400, #fbbf24)",
+              transform: "translateY(-1px)",
+            },
+            "&:active": {
+              transform: "translateY(0)",
+            },
+          }}
+        >
           Save preferences
         </Button>
       </DialogActions>

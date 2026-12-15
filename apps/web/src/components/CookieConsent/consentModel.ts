@@ -3,7 +3,11 @@ import { CONSENT_MAX_AGE_DAYS, POLICY_VERSION } from "./consentConfig";
 export type PushPermission = "default" | "granted" | "denied" | "unsupported";
 export type ConsentChoice = "accept_all" | "reject_all" | "custom";
 export type ConsentSource = "banner" | "preferences";
-export type PreferencesOpenedFrom = "banner" | "footer" | "policy_page";
+export type PreferencesOpenedFrom =
+  | "banner"
+  | "footer"
+  | "policy_page"
+  | "floating_button";
 export type BannerReason = "first_visit" | "expired" | "policy_updated";
 export type AnalyticsDecision = "granted" | "denied" | "undecided";
 
@@ -35,6 +39,8 @@ const PERMISSIONS: readonly PushPermission[] = [
   "denied",
   "unsupported",
 ];
+
+
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
