@@ -26,6 +26,9 @@ const allowedEndpoints = {
   talkToUsSummary: "/api/analytics/talk-to-us/summary",
   talkToUsBreakdown: "/api/analytics/talk-to-us/breakdown",
   talkToUsEvents: "/api/analytics/talk-to-us/events",
+  cookieConsentSummary: "/api/analytics/cookie-consent/summary",
+  cookieConsentBreakdown: "/api/analytics/cookie-consent/breakdown",
+  cookieConsentEvents: "/api/analytics/cookie-consent/events",
 } as const;
 
 type EndpointKey = keyof typeof allowedEndpoints;
@@ -49,6 +52,9 @@ const allowedQueryParams: Record<EndpointKey, string[]> = {
   talkToUsSummary: ["days"],
   talkToUsBreakdown: ["days"],
   talkToUsEvents: ["limit", "offset", "event_name"],
+  cookieConsentSummary: ["days"],
+  cookieConsentBreakdown: ["days"],
+  cookieConsentEvents: ["limit", "offset", "event_name"],
 };
 
 async function proxyAnalytics(
@@ -179,6 +185,18 @@ router.get("/talk-to-us/breakdown", (req, res) =>
 
 router.get("/talk-to-us/events", (req, res) =>
   proxyAnalytics(req, res, "talkToUsEvents"),
+);
+
+router.get("/cookie-consent/summary", (req, res) =>
+  proxyAnalytics(req, res, "cookieConsentSummary"),
+);
+
+router.get("/cookie-consent/breakdown", (req, res) =>
+  proxyAnalytics(req, res, "cookieConsentBreakdown"),
+);
+
+router.get("/cookie-consent/events", (req, res) =>
+  proxyAnalytics(req, res, "cookieConsentEvents"),
 );
 
 export default router;

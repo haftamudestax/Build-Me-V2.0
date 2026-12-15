@@ -35,6 +35,8 @@ from src.events.talk_to_us import TalkToUsEventIn
 from src.tracking.talk_to_us import persist_talk_to_us_event
 from src.events.feedback import FeedbackEventIn
 from src.tracking.feedback import persist_feedback_event
+from src.events.cookie_consent import CookieConsentEventIn
+from src.tracking.cookie_consent import persist_cookie_consent_event
 
 logger = logging.getLogger(__name__)
 
@@ -104,6 +106,8 @@ async def create_analytics_event(
         | OwnershipLearningCircleEventIn
         | TalkToUsEventIn
         | FeedbackEventIn
+        | FeedbackEventIn
+        | CookieConsentEventIn
     ),
 ):
     """Persist Navbar, Hero, Delivery Project, Mentor Me, Coffee With Me,
@@ -133,6 +137,11 @@ async def create_analytics_event(
 
         elif isinstance(event, FeedbackEventIn):
             record = await persist_feedback_event(event)
+        elif isinstance(event, FeedbackEventIn):
+            record = await persist_feedback_event(event)
+
+        elif isinstance(event, CookieConsentEventIn):
+            record = await persist_cookie_consent_event(event)
 
         else:
             record = await persist_navbar_event(event)

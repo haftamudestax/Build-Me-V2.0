@@ -5,6 +5,7 @@ import { AboutLink } from "./About";
 import { Copyright } from "./Copyright";
 import { LegalLinks } from "./Legal";
 import { featureFlags } from "../../config/featureFlags";
+import { CookieSettingsButton } from "../CookieConsent";
 
 export function Footer() {
   return (
@@ -35,6 +36,9 @@ export function Footer() {
 
       <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8 lg:px-10">
         {!featureFlags.footer && <LegalLinks />}
+      </div>
+      <div>
+        <CookieSettingsButton />
       </div>
     </footer>
   );

@@ -34,6 +34,7 @@ import { EVENTS_PATH, featureEventsPath } from "../pages/events/eventPaths";
 import { FeedbackPage } from "../pages/feedback/FeedbackPage";
 import { LeadsPage } from "../pages/leads/LeadsPage";
 import { UsersPage } from "../pages/users/UsersPage";
+import { ConsentAnalyticsPage } from "../pages/analytics/ConsentAnalyticsPage";
 
 function LoginPage() {
   return <LoginForm />;
@@ -139,6 +140,10 @@ export default function AppRoutes() {
                 element={<FeedbackAnalyticsPage />}
               />
             </Route>
+            <Route
+              path="/dashboard/analytics/consent"
+              element={<ConsentAnalyticsPage />}
+            />
 
             {/* Old Events addresses */}
             <Route
