@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { buildConsentCookie, readConsentCookie } from "../../../apps/web/src/components/CookieConsent/consentCookie";
+import {
+  buildConsentCookie,
+  readConsentCookie,
+} from "../../../apps/web/src/components/CookieConsent/consentCookie";
+
 import {
   ACCEPT_ALL,
   REJECT_ALL,
@@ -16,16 +20,17 @@ const now = new Date("2026-12-14T10:00:00Z");
 const ID = "3f1c6a52-8d1e-4b7a-9c3d-2e5f7a9b1c4d";
 
 const record = (overrides: Partial<ReturnType<typeof buildRecord>> = {}) => ({
-  ...buildRecord(ACCEPT_ALL, "default", ID, now, "1.0"),
+  ...buildRecord(ACCEPT_ALL, ID, now, "1.0"),
   ...overrides,
 });
 
 describe("deriveChoice", () => {
-  it("names the three kinds of choice", () => {
+  it("identifies an accepted analytics choice", () => {
     expect(deriveChoice(ACCEPT_ALL)).toBe("accept_all");
+  });
+
+  it("identifies a rejected analytics choice", () => {
     expect(deriveChoice(REJECT_ALL)).toBe("reject_all");
-    expect(deriveChoice({ analytics: true, push: false })).toBe("custom");
-    expect(deriveChoice({ analytics: false, push: true })).toBe("custom");
   });
 });
 
@@ -41,14 +46,30 @@ describe("parseConsent", () => {
     ["empty text", ""],
     ["text that is not JSON", "not json"],
     ["a list", "[]"],
-    ["a missing field", JSON.stringify({ ...record(), analytics: undefined })],
-    ["a non-boolean choice", JSON.stringify({ ...record(), analytics: "yes" })],
+    [
+      "a missing analytics field",
+      JSON.stringify({ ...record(), analytics: undefined }),
+    ],
+    [
+      "a non-boolean analytics choice",
+      JSON.stringify({ ...record(), analytics: "yes" }),
+    ],
     ["a bad id", JSON.stringify({ ...record(), id: "123" })],
     ["a bad date", JSON.stringify({ ...record(), at: "yesterday" })],
     ["an unknown permission", JSON.stringify({ ...record(), permission: "always" })],
     ["a very long version", JSON.stringify({ ...record(), v: "1".repeat(30) })],
   ])("ignores %s", (_label, raw) => {
     expect(parseConsent(raw)).toBeNull();
+  });
+
+  it("accepts a legacy record containing push fields", () => {
+    const legacyRecord = {
+      ...record(),
+      push: true,
+      permission: "default",
+    };
+
+    expect(parseConsent(JSON.stringify(legacyRecord))).toEqual(legacyRecord);
   });
 });
 
@@ -58,11 +79,15 @@ describe("bannerReason", () => {
   });
 
   it("does not ask while the choice stands", () => {
-    expect(bannerReason(record(), new Date("2027-01-14T10:00:00Z"), "1.0")).toBeNull();
+    expect(
+      bannerReason(record(), new Date("2027-01-14T10:00:00Z"), "1.0"),
+    ).toBeNull();
   });
 
   it("asks again after 12 months", () => {
-    expect(bannerReason(record(), new Date("2027-12-14T10:00:00Z"), "1.0")).toBe("expired");
+    expect(
+      bannerReason(record(), new Date("2027-12-14T10:00:00Z"), "1.0"),
+    ).toBe("expired");
   });
 
   it("asks again when the policy version changes", () => {
@@ -84,6 +109,7 @@ describe("analyticsDecisionOf", () => {
 
   it("follows the analytics choice once decided", () => {
     expect(analyticsDecisionOf(record(), now, "1.0")).toBe("granted");
+
     expect(
       analyticsDecisionOf(record({ analytics: false }), now, "1.0"),
     ).toBe("denied");

@@ -5,5 +5,5 @@ export { CookieSettingsLink } from "./CookieSettingsLink";
 export {
   getAnalyticsDecision,
   openCookiePreferences,
-  pushAllowed,
 } from "./consentStore";
+export {pushAllowed} from "./pushPreferenceStore"

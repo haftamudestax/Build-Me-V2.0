@@ -5,6 +5,7 @@ import { AboutLink } from "./About";
 import { Copyright } from "./Copyright";
 import { LegalLinks } from "./Legal";
 import { featureFlags } from "../../config/featureFlags";
+import { CookieSettingsButton } from "../CookieConsent/CookieSettingsButton";
 
 export function Footer() {
   return (
@@ -33,8 +34,13 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8 lg:px-10">
-        {!featureFlags.footer && <LegalLinks />}
+      <div className="flex flex-row items-center ">
+        <div className=" px-5 py-10 sm:px-8 lg:px-10">
+          {!featureFlags.footer && <LegalLinks />}
+        </div>
+        <div>
+          <CookieSettingsButton />
+        </div>
       </div>
     </footer>
   );

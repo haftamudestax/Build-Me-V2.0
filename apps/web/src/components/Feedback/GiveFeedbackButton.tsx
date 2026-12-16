@@ -30,7 +30,7 @@ export function GiveFeedbackButton() {
         sx={{
           position: "fixed",
           right: -55,
-          top: "70%",
+          top: "60%",
           transform: "translateY(-50%) rotate(90deg)",
           transformOrigin: "center",
           zIndex: 1300,
