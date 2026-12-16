@@ -9,6 +9,12 @@ import {
 } from "@build-me/utils";
 import type { AnalyticsEventName, AnalyticsEventType } from "@build-me/types";
 
+import { installAnalyticsConsentGuard } from "./components/CookieConsent/analyticsGuard";
+import {
+  CONSENT_CHANGED_EVENT,
+  CONSENT_EVENT_PREFIX,
+} from "./components/CookieConsent/consentConfig";
+import { getAnalyticsDecision } from "./components/CookieConsent/consentStore";
 import { router } from "./routes/Routes.tsx";
 import "./index.css";
 
@@ -58,6 +64,8 @@ const eventTypeByName: Record<string, AnalyticsEventType> = {
   "coffee_with_me.back_to_paths": "click",
 
   // Ownership Audit
+  // These types must match EXPECTED_EVENT_TYPES in:
+  // services/analytics/src/processing/ownership_audit.py
   "ownership_audit.selected": "click",
   "ownership_audit.started": "feature_use",
   "ownership_audit.answer_selected": "click",
@@ -91,6 +99,20 @@ const eventTypeByName: Record<string, AnalyticsEventType> = {
   "ownership_learning_circle.join_clicked": "click",
   "ownership_learning_circle.telegram_opened": "click",
   "ownership_learning_circle.back_to_paths": "click",
+
+  // Talk To Us
+  "talk_to_us.viewed": "view",
+  "talk_to_us.opened": "click",
+  "talk_to_us.closed": "click",
+  "talk_to_us.whatsapp_clicked": "click",
+  "talk_to_us.call_clicked": "click",
+  "talk_to_us.message_selected": "click",
+  "talk_to_us.step_completed": "feature_use",
+  "talk_to_us.validation_failed": "feature_use",
+  "talk_to_us.message_sent": "feature_use",
+  "talk_to_us.message_failed": "feature_use",
+  "talk_to_us.message_blocked": "feature_use",
+
   // Feedback
   "feedback.opened": "click",
   "feedback.type_selected": "click",
@@ -101,19 +123,39 @@ const eventTypeByName: Record<string, AnalyticsEventType> = {
   "feedback.confirmation_viewed": "view",
   "feedback.closed": "click",
 
-  // Talk To Us
-  "talk_to_us.viewed": "view",
-  "talk_to_us.whatsapp_clicked": "click",
-  "talk_to_us.call_clicked": "click",
-  "talk_to_us.validation_failed": "feature_use",
-  "talk_to_us.message_sent": "feature_use",
-  "talk_to_us.message_failed": "feature_use",
-  "talk_to_us.message_blocked": "feature_use",
-  "talk_to_us.opened": "click",
-  "talk_to_us.closed": "click",
-  "talk_to_us.message_selected": "click",
-  "talk_to_us.step_completed": "feature_use",
+  // Cookie consent. These must match EXPECTED_EVENT_TYPES in:
+  // services/analytics/src/processing/cookie_consent.py
+  "cookie_consent.banner_shown": "view",
+  "cookie_consent.preferences_opened": "click",
+  "cookie_consent.accepted_all": "click",
+  "cookie_consent.rejected_all": "click",
+  "cookie_consent.preferences_saved": "click",
+  "cookie_consent.push_permission_changed": "feature_use",
+  "cookie_consent.policy_viewed": "view",
 };
+
+// Event-name prefix -> feature. Anything not listed is "work_with_me".
+const FEATURE_PREFIXES = [
+  ["mentor_me.", "mentor_me"],
+  ["delivery_project.", "delivery_project"],
+  ["coffee_with_me.", "coffee_with_me"],
+  ["ownership_audit.", "ownership_audit"],
+  ["ownership_toolkit.", "ownership_toolkit"],
+  ["get_quick_wins.", "get_quick_wins"],
+  ["talk_to_us.", "talk_to_us"],
+  ["feedback.", "feedback"],
+  ["cookie_consent.", "cookie_consent"],
+] as const;
+
+type AnalyticsFeature = (typeof FEATURE_PREFIXES)[number][1] | "work_with_me";
+
+function featureForEvent(eventName: string): AnalyticsFeature {
+  const match = FEATURE_PREFIXES.find(([prefix]) =>
+    eventName.startsWith(prefix),
+  );
+
+  return match ? match[1] : "work_with_me";
+}
 
 interface CustomAnalyticsEventDetail {
   eventName?: string;
@@ -133,9 +175,24 @@ interface PendingAnalyticsEvent {
   sourceRoute: string;
 }
 
+const MAX_PENDING_EVENTS = 100;
+
 const pendingAnalyticsEvents: PendingAnalyticsEvent[] = [];
 
 let visitorRegistrationCompleted = false;
+
+/** Consent decisions are the record of what a visitor agreed to. They are always kept. */
+function isConsentEvent(eventName: string | undefined): boolean {
+  return Boolean(eventName?.startsWith(CONSENT_EVENT_PREFIX));
+}
+
+function queuePendingEvent(item: PendingAnalyticsEvent): void {
+  if (pendingAnalyticsEvents.length >= MAX_PENDING_EVENTS) {
+    pendingAnalyticsEvents.shift();
+  }
+
+  pendingAnalyticsEvents.push(item);
+}
 
 function configureUnavailableAnalytics(baseUrl: string): void {
   const analyticsConfig = {
@@ -175,19 +232,7 @@ function sendCustomAnalyticsEvent(
     return;
   }
 
-  const feature = eventName.startsWith("mentor_me.")
-    ? "mentor_me"
-    : eventName.startsWith("delivery_project.")
-      ? "delivery_project"
-      : eventName.startsWith("coffee_with_me.")
-        ? "coffee_with_me"
-        : eventName.startsWith("ownership_audit.")
-          ? "ownership_audit"
-          : eventName.startsWith("ownership_toolkit.")
-            ? "ownership_toolkit"
-            : eventName.startsWith("get_quick_wins.")
-              ? "get_quick_wins"
-              : "work_with_me";
+  const feature = featureForEvent(eventName);
 
   const journey =
     detail.journey ??
@@ -220,7 +265,17 @@ function handleCustomAnalyticsEvent(event: Event): void {
 
   const sourceRoute = detail.sourceRoute ?? window.location.pathname;
 
-  if (!visitorRegistrationCompleted) {
+  // Usage events need the visitor's permission. Consent decisions do not.
+  const needsConsent = !isConsentEvent(detail.eventName);
+  const decision = getAnalyticsDecision();
+
+  if (needsConsent && decision === "denied") {
+    return;
+  }
+
+  const waitingForConsent = needsConsent && decision === "undecided";
+
+  if (waitingForConsent || !visitorRegistrationCompleted) {
     if (!normalizedAnalyticsBaseUrl) {
       console.warn("[Analytics] Event skipped: analytics URL is unavailable.", {
         eventName: detail.eventName,
@@ -228,10 +283,8 @@ function handleCustomAnalyticsEvent(event: Event): void {
       return;
     }
 
-    pendingAnalyticsEvents.push({
-      detail,
-      sourceRoute,
-    });
+    // Held in memory only. Nothing is sent until the visitor decides.
+    queuePendingEvent({ detail, sourceRoute });
 
     return;
   }
@@ -239,14 +292,32 @@ function handleCustomAnalyticsEvent(event: Event): void {
   sendCustomAnalyticsEvent(detail, sourceRoute);
 }
 
+/**
+ * Sends what may be sent now, keeps what is still waiting for a decision, and
+ * drops usage events once the visitor has said no.
+ */
 function flushPendingAnalyticsEvents(): void {
+  if (!visitorRegistrationCompleted) {
+    return;
+  }
+
+  const decision = getAnalyticsDecision();
+
   const queuedEvents = pendingAnalyticsEvents.splice(
     0,
     pendingAnalyticsEvents.length,
   );
 
   for (const queuedEvent of queuedEvents) {
-    sendCustomAnalyticsEvent(queuedEvent.detail, queuedEvent.sourceRoute);
+    if (
+      isConsentEvent(queuedEvent.detail.eventName) ||
+      decision === "granted"
+    ) {
+      sendCustomAnalyticsEvent(queuedEvent.detail, queuedEvent.sourceRoute);
+    } else if (decision === "undecided") {
+      pendingAnalyticsEvents.push(queuedEvent);
+    }
+    // "denied": the event is dropped.
   }
 }
 
@@ -337,9 +408,12 @@ function renderApp(): void {
 }
 
 function initializeApp(): void {
-  // Register the listener before rendering so initial component
+  // Register the listeners before rendering so initial component
   // events can be queued while visitor registration is in progress.
   window.addEventListener("build-me:analytics", handleCustomAnalyticsEvent);
+
+  // When the visitor decides, send, keep or drop what is waiting.
+  window.addEventListener(CONSENT_CHANGED_EVENT, flushPendingAnalyticsEvents);
 
   if (!normalizedAnalyticsBaseUrl) {
     console.warn(
@@ -348,6 +422,12 @@ function initializeApp(): void {
 
     configureUnavailableAnalytics("");
     visitorRegistrationCompleted = true;
+  } else {
+    // A safety net: no code path can send usage events without consent.
+    installAnalyticsConsentGuard({
+      analyticsBaseUrl: normalizedAnalyticsBaseUrl,
+      isAnalyticsAllowed: () => getAnalyticsDecision() === "granted",
+    });
   }
 
   // Render independently of analytics initialization.

@@ -65,6 +65,12 @@ const analyticsSections: AnalyticsSection[] = [
       "Review your Net Promoter Score, average rating, and how feedback breaks down by area and type.",
     to: "/dashboard/analytics/feedback",
   },
+  {
+    title: "Cookie Consent",
+    description:
+      "Review how visitors answer the cookie banner: accept, reject or choose their own, and who allows analytics and push notifications.",
+    to: "/dashboard/analytics/consent",
+  },
 ];
 
 export function AnalyticsOverviewPage() {
