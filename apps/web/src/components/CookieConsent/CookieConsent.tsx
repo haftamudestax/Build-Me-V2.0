@@ -1,14 +1,14 @@
 import { CookieBanner } from "./CookieBanner";
 import { CookiePreferencesDialog } from "./CookiePreferencesDialog";
 import { PushNotificationDialog } from "./PushNotificationDialog";
+import { PUSH_ENABLED } from "./consentConfig";
 
-/** Mount this once, high in the page. */
 export function CookieConsent() {
   return (
     <>
       <CookieBanner />
       <CookiePreferencesDialog />
-      <PushNotificationDialog />
+      {PUSH_ENABLED && <PushNotificationDialog />}
     </>
   );
 }

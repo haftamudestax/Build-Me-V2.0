@@ -17,6 +17,7 @@ import {
   CATEGORIES,
   CONSENT_MAX_AGE_DAYS,
   INVENTORY,
+  INVENTORY_CATEGORY_LABELS,
   POLICY_LAST_UPDATED,
   POLICY_VERSION,
 } from "./consentConfig";
@@ -115,6 +116,9 @@ export function CookiePolicyPage() {
                   <TableCell>{item.purpose}</TableCell>
                   <TableCell>{categoryLabel(item.category)}</TableCell>
                   <TableCell>{item.duration}</TableCell>
+                  <TableCell>
+                    {INVENTORY_CATEGORY_LABELS[item.category]}
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>

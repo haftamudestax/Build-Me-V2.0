@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import {
-  Alert,
   Box,
   Button,
   Dialog,
@@ -12,36 +11,82 @@ import {
   Switch,
   Typography,
 } from "@mui/material";
+import { X } from "lucide-react";
 
 import { OPEN_PUSH_DIALOG_EVENT } from "./consentConfig";
 import type { PushPermission } from "./consentModel";
-import { currentPushPermission, requestPushPermission } from "./pushPermission";
 import { recordPushPermission } from "./consentStore";
+import {
+  dialogActionsSx,
+  dialogTitleSx,
+  dialogTitleTextSx,
+  primaryButtonSx,
+} from "./consentStyles";
+import { currentPushPermission, requestPushPermission } from "./pushPermission";
 import { getPushPreference, savePushPreference } from "./pushPreferenceStore";
 
-function permissionMessage(permission: PushPermission): string {
-  switch (permission) {
-    case "granted":
-      return "Notifications are allowed in your browser.";
-    case "denied":
-      return "Notifications are blocked. Change this site's permission in your browser settings to allow them.";
-    case "unsupported":
-      return "Your browser does not support notifications.";
-    default:
-      return "Your browser has not been asked for notification permission yet.";
+interface StatusInput {
+  permission: PushPermission;
+  on: boolean;
+  dismissed: boolean;
+  saveFailed: boolean;
+}
+
+function statusText({
+  permission,
+  on,
+  dismissed,
+  saveFailed,
+}: StatusInput): string {
+  if (permission === "unsupported") {
+    return "Your browser does not support notifications. On an iPhone or iPad, add this site to your Home Screen first.";
   }
+
+  if (permission === "denied") {
+    return "Notifications are blocked for this site. To allow them, open your browser's site settings, set Notifications to Allow, then come back here.";
+  }
+
+  if (saveFailed) {
+    return "Your browser is not letting this site save the setting, so notifications stay off.";
+  }
+
+  if (dismissed) {
+    return "You closed your browser's question, so nothing changed. Switch on again to be asked once more.";
+  }
+
+  if (on) return "Notifications are on.";
+
+  return permission === "granted"
+    ? "Notifications are off. Your browser still allows them for this site, so you can switch them back on without being asked again."
+    : "Notifications are off.";
 }
 
 export function PushNotificationDialog() {
   const [open, setOpen] = useState(false);
-  const [enabled, setEnabled] = useState(false);
+  const [wanted, setWanted] = useState(false);
   const [permission, setPermission] = useState<PushPermission>("default");
   const [asking, setAsking] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
+
+  // Notifications are on only when the visitor wants them AND the browser allows them.
+  const on = wanted && permission === "granted";
 
   useEffect(() => {
     function handleOpen(): void {
-      setEnabled(getPushPreference());
-      setPermission(currentPushPermission());
+      const browser = currentPushPermission();
+      const stored = getPushPreference();
+
+      // Losing the browser's permission means the visitor withdrew, so a later
+      // "allow" in browser settings must not switch notifications back on.
+      if (stored && browser !== "granted") {
+        savePushPreference(false);
+      }
+
+      setWanted(stored && browser === "granted");
+      setPermission(browser);
+      setDismissed(false);
+      setSaveFailed(false);
       setOpen(true);
     }
 
@@ -52,47 +97,93 @@ export function PushNotificationDialog() {
     };
   }, []);
 
+  // Follow changes made in the browser's own settings while the dialog is open.
+  useEffect(() => {
+    if (
+      !open ||
+      typeof navigator === "undefined" ||
+      !navigator.permissions?.query
+    ) {
+      return;
+    }
+
+    let status: PermissionStatus | null = null;
+    let cancelled = false;
+
+    navigator.permissions
+      .query({ name: "notifications" })
+      .then((result) => {
+        if (cancelled) return;
+
+        status = result;
+        result.onchange = () => setPermission(currentPushPermission());
+      })
+      .catch(() => undefined);
+
+    return () => {
+      cancelled = true;
+
+      if (status) status.onchange = null;
+    };
+  }, [open]);
+
   function close(): void {
     setOpen(false);
   }
 
-  async function handleToggle(nextEnabled: boolean): Promise<void> {
-    if (!nextEnabled) {
-      setEnabled(false);
+  function turnOn(browser: PushPermission): void {
+    const saved = savePushPreference(true);
+
+    setWanted(saved);
+    setSaveFailed(!saved);
+    recordPushPermission(browser, saved);
+  }
+
+  async function handleToggle(next: boolean): Promise<void> {
+    setDismissed(false);
+    setSaveFailed(false);
+
+    if (!next) {
+      setWanted(false);
       savePushPreference(false);
+      recordPushPermission(permission, false);
       return;
     }
 
-    setEnabled(true);
-    savePushPreference(true);
+    const before = currentPushPermission();
 
-    const currentPermission = currentPushPermission();
-    setPermission(currentPermission);
+    setPermission(before);
 
-    if (currentPermission === "default") {
-      setAsking(true);
+    // Nothing to ask: the browser has already said no, or cannot do it.
+    if (before === "denied" || before === "unsupported") return;
 
-      try {
-        const result = await requestPushPermission();
-        setPermission(result);
-        recordPushPermission(result);
-      } finally {
-        setAsking(false);
-      }
+    if (before === "granted") {
+      turnOn(before);
+      return;
     }
-  }
 
-  async function handleAllowInBrowser(): Promise<void> {
+    // The browser's own question. It starts straight from the click.
     setAsking(true);
 
     try {
       const result = await requestPushPermission();
+
       setPermission(result);
-      recordPushPermission(result);
+
+      if (result === "granted") {
+        turnOn(result);
+      } else {
+        // "default" means the visitor closed the question without answering.
+        setDismissed(result === "default");
+        recordPushPermission(result, false);
+      }
     } finally {
       setAsking(false);
     }
   }
+
+  const cannotTurnOn =
+    permission === "unsupported" || (permission === "denied" && !on);
 
   return (
     <Dialog
@@ -102,37 +193,37 @@ export function PushNotificationDialog() {
       maxWidth="xs"
       aria-labelledby="push-notification-title"
     >
-      <DialogTitle
-        id="push-notification-title"
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 2,
-          fontWeight: 700,
-        }}
-      >
-        Push notification settings
+      <DialogTitle component="div" sx={dialogTitleSx}>
+        <Typography
+          id="push-notification-title"
+          component="h2"
+          sx={dialogTitleTextSx}
+        >
+          Push notification settings
+        </Typography>
+
         <IconButton
           aria-label="Close push notification settings"
           onClick={close}
+          edge="end"
         >
-          <span aria-hidden="true">✕</span>
+          <X size={20} aria-hidden="true" />
         </IconButton>
       </DialogTitle>
 
       <DialogContent dividers>
         <Typography variant="body2" sx={{ mb: 2, lineHeight: 1.7 }}>
-          Choose whether you want to receive notifications from Build Me. You
-          can change this preference at any time.
+          Notifications are optional, and you can turn them off at any time.
+          Your browser will ask for permission the first time you switch them
+          on.
         </Typography>
 
         <Box
           sx={{
             p: 2,
-            border: "1px solid",
+            border: "2px solid",
             borderColor: "divider",
-            borderRadius: 2,
+            borderRadius: 1,
           }}
         >
           <FormControlLabel
@@ -140,78 +231,40 @@ export function PushNotificationDialog() {
             labelPlacement="start"
             control={
               <Switch
-                checked={enabled}
-                disabled={permission === "unsupported" || asking}
+                checked={on}
+                disabled={asking || cannotTurnOn}
                 onChange={(event) => void handleToggle(event.target.checked)}
+                slotProps={{ input: { "aria-describedby": "push-status" } }}
               />
             }
             label={
-              <Typography sx={{ fontWeight: 700 }}>
+              <Typography component="span" sx={{ fontWeight: 800 }}>
                 Enable push notifications
               </Typography>
             }
           />
 
           <Typography
+            id="push-status"
+            role="status"
             variant="body2"
             color="text.secondary"
             sx={{ mt: 1, lineHeight: 1.6 }}
           >
-            {permissionMessage(permission)}
-          </Typography>
-        </Box>
-
-        {permission === "denied" && (
-          <Alert severity="warning" sx={{ mt: 2 }}>
-            Your browser is blocking notifications. Enable permission for this
-            website in your browser settings.
-          </Alert>
-        )}
-
-        {permission === "unsupported" && (
-          <Alert severity="info" sx={{ mt: 2 }}>
-            Push notifications are not supported by this browser.
-          </Alert>
-        )}
-
-        {enabled && permission === "default" && (
-          <Button
-            fullWidth
-            variant="outlined"
-            onClick={() => void handleAllowInBrowser()}
-            disabled={asking}
-            sx={{ mt: 2, textTransform: "none" }}
-          >
             {asking
               ? "Waiting for your browser…"
-              : "Allow notifications in your browser"}
-          </Button>
-        )}
+              : statusText({ permission, on, dismissed, saveFailed })}
+          </Typography>
+        </Box>
       </DialogContent>
 
-      <DialogActions sx={{ px: 3, py: 2 }}>
+      <DialogActions sx={dialogActionsSx}>
         <Button
           type="button"
           fullWidth
-          disableElevation
+          variant="contained"
           onClick={close}
-          sx={{
-            textTransform: "none",
-            fontWeight: 700,
-            fontSize: "0.95rem",
-            py: 0.9,
-            borderRadius: 0,
-            bgcolor: "#f5b800",
-            color: "#000000",
-            border: "1.5px solid #000000",
-            transition: "background-color 150ms ease, transform 150ms ease",
-            "&:hover": {
-              bgcolor: "#e5ac00",
-            },
-            "&:active": {
-              transform: "scale(0.99)",
-            },
-          }}
+          sx={primaryButtonSx}
         >
           Done
         </Button>

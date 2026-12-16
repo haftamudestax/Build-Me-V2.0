@@ -1,4 +1,3 @@
-
 /** Change this when the policy changes in a way visitors should agree to again. */
 export const POLICY_VERSION = "1.0";
 export const POLICY_LAST_UPDATED = "14 December 2026";
@@ -6,11 +5,24 @@ export const POLICY_LAST_UPDATED = "14 December 2026";
 export const CONSENT_COOKIE_NAME = "bm_consent";
 export const CONSENT_MAX_AGE_DAYS = 365;
 
+export const PUSH_PREFERENCE_STORAGE_KEY = "bm_push_preference";
+
 export const CONSENT_CHANGED_EVENT = "build-me:consent-changed";
 export const OPEN_PREFERENCES_EVENT = "build-me:open-cookie-preferences";
 export const OPEN_PUSH_DIALOG_EVENT = "build-me:open-push-notifications";
+export const PUSH_PREFERENCE_CHANGED_EVENT = "build-me:push-preference-changed";
 
+/**
+ * Events with this prefix are the record of what a visitor agreed to. They are
+ * always recorded, whatever the visitor chose.
+ */
 export const CONSENT_EVENT_PREFIX = "cookie_consent.";
+
+/**
+ * Shows the notification settings. Set VITE_PUSH_ENABLED=false to hide them
+ * until notifications can really be delivered.
+ */
+export const PUSH_ENABLED = import.meta.env.VITE_PUSH_ENABLED !== "false";
 
 export type CategoryId = "necessary" | "analytics";
 
@@ -18,9 +30,11 @@ export interface CategoryInfo {
   id: CategoryId;
   label: string;
   description: string;
+  /** Required categories are always on and cannot be switched off. */
   required: boolean;
 }
 
+/** The categories in the cookie preferences. Push has its own dialog. */
 export const CATEGORIES: readonly CategoryInfo[] = [
   {
     id: "necessary",
@@ -38,14 +52,26 @@ export const CATEGORIES: readonly CategoryInfo[] = [
   },
 ];
 
+export type InventoryCategory = CategoryId | "push";
+
+export const INVENTORY_CATEGORY_LABELS: Record<InventoryCategory, string> = {
+  necessary: "Strictly necessary",
+  analytics: "Analytics",
+  push: "Push notifications",
+};
+
 export interface InventoryItem {
   name: string;
   kind: string;
   purpose: string;
-  category: CategoryId | "push";
+  category: InventoryCategory;
   duration: string;
 }
 
+/**
+ * Everything the Cookie Policy page lists. Keep it true: if the site starts
+ * storing something new, add a row here.
+ */
 export const INVENTORY: readonly InventoryItem[] = [
   {
     name: CONSENT_COOKIE_NAME,
@@ -55,6 +81,15 @@ export const INVENTORY: readonly InventoryItem[] = [
     category: "necessary",
     duration: "12 months",
   },
+  {
+    name: PUSH_PREFERENCE_STORAGE_KEY,
+    kind: "Browser storage",
+    purpose:
+      "Remembers whether you switched notifications on or off on this site.",
+    category: "necessary",
+    duration: "12 months",
+  },
+  // Check this row against how configureAnalytics keeps the IDs on your side.
   {
     name: "Visitor and session ID",
     kind: "Anonymous ID",

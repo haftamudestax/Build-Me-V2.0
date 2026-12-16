@@ -31,7 +31,14 @@ ALLOWED_METADATA_FIELDS = {
     "destination_route",
 }
 
-SOURCES = {"banner", "preferences", "footer", "policy_page", "floating_button"}
+SOURCES = {
+    "banner",
+    "preferences",
+    "footer",
+    "policy_page",
+    "floating_button",
+    "push_settings",
+}
 
 PUSH_PERMISSIONS = {"default", "granted", "denied", "unsupported"}
 BANNER_REASONS = {"first_visit", "expired", "policy_updated"}

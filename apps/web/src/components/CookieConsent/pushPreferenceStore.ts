@@ -1,60 +1,99 @@
-
-import { getConsentSnapshot, getBannerReason } from "./consentStore";
-import { trackConsentEvent } from "./consentAnalytics";
+import {
+  POLICY_VERSION,
+  PUSH_PREFERENCE_CHANGED_EVENT,
+  PUSH_PREFERENCE_STORAGE_KEY,
+} from "./consentConfig";
+import { staleReason } from "./consentModel";
 import { currentPushPermission } from "./pushPermission";
 
-const STORAGE_KEY = "bm_push_preference";
-const MIGRATION_KEY = "bm_push_preference_migrated";
+interface StoredPushPreference {
+  enabled: boolean;
+  /** When the visitor made the choice, as an ISO date. */
+  at: string;
+  /** The policy version it was made under. */
+  v: string;
+}
 
-export function getPushPreference(): boolean {
+function parseStored(raw: string | null): StoredPushPreference | null {
+  if (!raw) return null;
+
+  let value: unknown;
+
+  try {
+    value = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+
+  if (typeof value !== "object" || value === null) return null;
+
+  const stored = value as Record<string, unknown>;
+
+  if (
+    typeof stored.enabled !== "boolean" ||
+    typeof stored.at !== "string" ||
+    Number.isNaN(Date.parse(stored.at)) ||
+    typeof stored.v !== "string" ||
+    stored.v === "" ||
+    stored.v.length > 20
+  ) {
+    return null;
+  }
+
+  return { enabled: stored.enabled, at: stored.at, v: stored.v };
+}
+
+/**
+ * Whether the visitor wants notifications. A choice lapses after 12 months, or
+ * when the policy changes, like the cookie choice. This only reads.
+ */
+export function getPushPreference(now: Date = new Date()): boolean {
   if (typeof window === "undefined") return false;
 
   try {
-    const saved = window.localStorage.getItem(STORAGE_KEY);
+    const stored = parseStored(
+      window.localStorage.getItem(PUSH_PREFERENCE_STORAGE_KEY),
+    );
 
-    if (saved === "true") return true;
-    if (saved === "false") return false;
+    if (!stored || !stored.enabled) return false;
 
-    if (window.localStorage.getItem(MIGRATION_KEY) === "true") {
-      return false;
-    }
-
-    const legacyRecord = getConsentSnapshot();
-
-    const legacyPreference =
-      legacyRecord && getBannerReason() === null
-        ? legacyRecord.push === true
-        : false;
-
-    window.localStorage.setItem(STORAGE_KEY, String(legacyPreference));
-    window.localStorage.setItem(MIGRATION_KEY, "true");
-
-    return legacyPreference;
+    return staleReason(stored.at, stored.v, now) === null;
   } catch {
     return false;
   }
 }
 
-export function savePushPreference(enabled: boolean): void {
-  if (typeof window === "undefined") return;
+/**
+ * Remembers the visitor's choice. Returns false when it could not be saved
+ * (storage blocked), so the screen can say so instead of showing "on".
+ */
+export function savePushPreference(
+  enabled: boolean,
+  now: Date = new Date(),
+): boolean {
+  if (typeof window === "undefined") return false;
+
+  const record: StoredPushPreference = {
+    enabled,
+    at: now.toISOString(),
+    v: POLICY_VERSION,
+  };
 
   try {
-    window.localStorage.setItem(STORAGE_KEY, String(enabled));
-    window.localStorage.setItem(MIGRATION_KEY, "true");
+    window.localStorage.setItem(
+      PUSH_PREFERENCE_STORAGE_KEY,
+      JSON.stringify(record),
+    );
   } catch {
-    // Local storage may be unavailable in some browser configurations.
+    return false;
   }
 
-  trackConsentEvent("cookie_consent.push_preference_changed", {
-    enabled,
-  });
+  window.dispatchEvent(new CustomEvent(PUSH_PREFERENCE_CHANGED_EVENT));
 
-  window.dispatchEvent(
-    new CustomEvent("build-me:push-preference-changed"),
-  );
+  return true;
 }
 
-/** Both the visitor's preference and browser permission must allow notifications. */
-export function pushAllowed(): boolean {
-  return getPushPreference() && currentPushPermission() === "granted";
+/** True only when the visitor wants notifications AND the browser allows them. */
+export function pushAllowed(now: Date = new Date()): boolean {
+  return getPushPreference(now) && currentPushPermission() === "granted";
 }
