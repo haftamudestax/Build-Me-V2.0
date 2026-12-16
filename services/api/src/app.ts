@@ -45,6 +45,11 @@ app.get("/health", (_req: Request, res: Response) => {
   res.json({ status: "ok" });
 });
 
+app.use("/api/admin", (_req, res, next) => {
+  res.set("Cache-Control", "no-store");
+  next();
+});
+
 app.use("/api/admin/analytics", analyticsRoutes);
 app.use("/api", bookingRoutes);
 

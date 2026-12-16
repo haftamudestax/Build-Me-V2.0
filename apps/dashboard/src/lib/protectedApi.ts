@@ -24,6 +24,16 @@ interface BodyRequestOptions extends RequestOptions {
   body: unknown;
 }
 
+const NOT_JSON_MESSAGE =
+  "The dashboard received a web page instead of data. The API address is probably not set up for this deployment.";
+
+/** Where /api requests go. Empty means the dashboard's own address, via a proxy or a rewrite. */
+const API_BASE = (import.meta.env.VITE_API_URL ?? "").trim().replace(/\/+$/, "");
+
+function isJson(response: Response): boolean {
+  return (response.headers.get("content-type") ?? "").includes("json");
+}
+
 async function getAccessToken(): Promise<string> {
   const {
     data: { session },
@@ -54,9 +64,8 @@ async function protectedApiRequest<T>(
 ): Promise<T> {
   const accessToken = await getAccessToken();
 
-  // Use a relative URL so Vite proxies /api requests to the Express API.
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
-  const url = new URL(normalizedPath, window.location.origin);
+  const url = new URL(normalizedPath, API_BASE || window.location.origin);
 
   for (const [key, value] of Object.entries(options.query ?? {})) {
     if (value !== undefined && value !== null && value !== "") {
@@ -68,6 +77,8 @@ async function protectedApiRequest<T>(
 
   const response = await fetch(url, {
     method,
+    // Admin data is private and always fresh: never saved or reused.
+    cache: "no-store",
     headers: {
       Accept: "application/json",
       Authorization: `Bearer ${accessToken}`,
@@ -94,31 +105,34 @@ async function protectedApiRequest<T>(
   }
 
   if (!response.ok) {
-    let message =
-      method === "GET"
+    let message = !isJson(response)
+      ? NOT_JSON_MESSAGE
+      : method === "GET"
         ? `Analytics request failed (${response.status}).`
         : `The request failed (${response.status}).`;
 
-    try {
-      const body: unknown = await response.json();
+    if (isJson(response)) {
+      try {
+        const body: unknown = await response.json();
 
-      if (
-        typeof body === "object" &&
-        body !== null &&
-        "error" in body &&
-        typeof body.error === "string"
-      ) {
-        message = body.error;
-      } else if (
-        typeof body === "object" &&
-        body !== null &&
-        "detail" in body &&
-        typeof body.detail === "string"
-      ) {
-        message = body.detail;
+        if (
+          typeof body === "object" &&
+          body !== null &&
+          "error" in body &&
+          typeof body.error === "string"
+        ) {
+          message = body.error;
+        } else if (
+          typeof body === "object" &&
+          body !== null &&
+          "detail" in body &&
+          typeof body.detail === "string"
+        ) {
+          message = body.detail;
+        }
+      } catch {
+        // Keep the fallback message when the body cannot be read.
       }
-    } catch {
-      // Keep the fallback message when the response isn't JSON.
     }
 
     throw new ProtectedApiError(message, response.status);
@@ -129,7 +143,18 @@ async function protectedApiRequest<T>(
     return undefined as T;
   }
 
-  return (await response.json()) as T;
+  if (!isJson(response)) {
+    throw new ProtectedApiError(NOT_JSON_MESSAGE, response.status);
+  }
+
+  try {
+    return (await response.json()) as T;
+  } catch {
+    throw new ProtectedApiError(
+      "The server sent a reply that could not be read.",
+      response.status,
+    );
+  }
 }
 
 export async function protectedApiGet<T>(
