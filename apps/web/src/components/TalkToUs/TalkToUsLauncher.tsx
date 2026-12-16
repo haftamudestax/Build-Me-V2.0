@@ -112,7 +112,7 @@ function OptionRow({
     p: 1.5,
     textAlign: "left",
     bgcolor: "var(--color-white)",
-    border: 2,
+    border: 1,
     borderColor: creamBorder,
     borderRadius: 1,
     transition: "background-color 0.2s ease, border-color 0.2s ease",
