@@ -46,9 +46,28 @@ export const dialogTitleSx: SxProps<Theme> = {
   gap: 2,
   px: 3,
   py: 2,
-  color: BLACK,
+  fontWeight: 800,
+  fontSize: "1.15rem",
+  letterSpacing: "-0.015em",
+  lineHeight: 1.3,
+  textTransform: "uppercase",
+  bgcolor: "var(--color-amber-50)",
+  color: "var(--color-dark-yellow)",
+  borderBottom: "1.5px solid var(--color-amber-100)",
+  "& .MuiIconButton-root": {
+    color: "var(--color-dark-yellow)",
+    borderRadius: 1.5,
+    transition:
+      "background-color 150ms ease, color 150ms ease, transform 150ms ease",
+    "&:hover": {
+      bgcolor: "var(--color-amber-100)",
+      color: "var(--color-black)",
+    },
+    "&:active": {
+      transform: "scale(0.95)",
+    },
+  },
 };
-
 export const dialogTitleTextSx: SxProps<Theme> = {
   fontWeight: 800,
   fontSize: "1.15rem",

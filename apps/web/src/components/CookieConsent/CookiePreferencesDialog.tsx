@@ -46,6 +46,30 @@ const categoryBoxSx = {
   borderRadius: 1,
 } as const;
 
+const lightYellowSwitchSx = {
+  "& .MuiSwitch-switchBase": {
+    color: "var(--color-slate-700)",
+    "&.Mui-checked": {
+      color: "var(--color-light-yellow)",
+      "& + .MuiSwitch-track": {
+        backgroundColor: "var(--color-dark-yellow)",
+        opacity: 1,
+      },
+    },
+    "&.Mui-checked:hover": {
+      backgroundColor: "var(--color-amber-50)",
+    },
+  },
+  "& .MuiSwitch-thumb": {
+    backgroundColor: "currentColor",
+    border: "1px solid var(--color-black)",
+  },
+  "& .MuiSwitch-track": {
+    backgroundColor: "var(--color-slate-200)",
+    opacity: 1,
+  },
+} as const;
+
 /** Starts from the saved choice, but only if it still stands. */
 function initialChoices(): ConsentChoices {
   const record = getConsentSnapshot();
@@ -118,7 +142,6 @@ export function CookiePreferencesDialog() {
       scroll="paper"
       aria-labelledby="cookie-preferences-title"
     >
-      {/* The label is its own element, so the close button is not read as part of the name. */}
       <DialogTitle component="div" sx={dialogTitleSx}>
         <Typography
           id="cookie-preferences-title"
@@ -138,7 +161,14 @@ export function CookiePreferencesDialog() {
       </DialogTitle>
 
       <DialogContent dividers>
-        <Typography variant="body2" sx={{ mb: 2, lineHeight: 1.7 }}>
+        <Typography
+          variant="body2"
+          sx={{
+            mb: 2,
+            lineHeight: 1.7,
+            fontWeight: 700,
+          }}
+        >
           Choose which cookies you are happy to allow. You can change your
           preferences at any time from the Cookie settings button on this site.
           Read our{" "}
@@ -167,7 +197,12 @@ export function CookiePreferencesDialog() {
                       gap: 2,
                     }}
                   >
-                    <Typography sx={{ fontWeight: 800 }}>
+                    <Typography
+                      sx={{
+                        fontWeight: 800,
+                        color: "var(--color-light-yellow)",
+                      }}
+                    >
                       {category.label}
                     </Typography>
                     <Typography variant="body2" sx={{ fontWeight: 700 }}>
@@ -183,7 +218,11 @@ export function CookiePreferencesDialog() {
             return (
               <Box key={category.id} sx={categoryBoxSx}>
                 <FormControlLabel
-                  sx={{ m: 0, width: "100%", justifyContent: "space-between" }}
+                  sx={{
+                    m: 0,
+                    width: "100%",
+                    justifyContent: "space-between",
+                  }}
                   labelPlacement="start"
                   control={
                     <Switch
@@ -194,6 +233,7 @@ export function CookiePreferencesDialog() {
                           analytics: event.target.checked,
                         }))
                       }
+                      sx={lightYellowSwitchSx}
                       slotProps={{
                         input: {
                           "aria-describedby": "cookie-analytics-description",
@@ -202,7 +242,13 @@ export function CookiePreferencesDialog() {
                     />
                   }
                   label={
-                    <Typography component="span" sx={{ fontWeight: 800 }}>
+                    <Typography
+                      component="span"
+                      sx={{
+                        fontWeight: 800,
+                        color: "var(--color-light-yellow)",
+                      }}
+                    >
                       {category.label}
                     </Typography>
                   }
