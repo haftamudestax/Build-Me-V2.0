@@ -43,6 +43,30 @@ const rejectButtonSx = {
   },
 } as const;
 
+const preferencesButtonSx = {
+  minWidth: 0,
+  px: 2.25,
+  py: 0.85,
+  borderRadius: 1.5,
+  fontWeight: 700,
+  textTransform: "none",
+  bgcolor: "var(--color-amber-100)",
+  color: "var(--color-black)",
+  border: "1.5px solid var(--color-amber-200)",
+  textDecoration: "none",
+  transition:
+    "background-color 150ms ease, border-color 150ms ease, transform 150ms ease",
+  "&:hover": {
+    bgcolor: "var(--color-light-yellow)",
+    borderColor: "var(--color-dark-yellow)",
+    textDecoration: "none",
+    transform: "translateY(-1px)",
+  },
+  "&:active": {
+    transform: "translateY(0)",
+  },
+} as const;
+
 export function CookieBanner() {
   const { reason, needsDecision } = useConsent();
   const reported = useRef(false);
@@ -99,7 +123,6 @@ export function CookieBanner() {
           gap: 2,
         }}
       >
-        {/* Row 1: Heading */}
         <Typography
           id="cookie-banner-title"
           component="h2"
@@ -112,7 +135,6 @@ export function CookieBanner() {
           Your cookie choices
         </Typography>
 
-        {/* Row 2: Description */}
         <Typography
           variant="body2"
           sx={{
@@ -147,14 +169,12 @@ export function CookieBanner() {
           </Link>
           .
         </Typography>
-
-        {/* Row 3: All three action buttons on one row */}
         <Box
           sx={{
             display: "flex",
             flexDirection: "row",
             flexWrap: "wrap",
-            gap: 1.5,
+            gap: { xs: 1.5, sm: 2.5 },
             alignItems: "center",
           }}
         >
@@ -179,26 +199,9 @@ export function CookieBanner() {
 
           <Button
             type="button"
-            variant="text"
+            variant="outlined"
+            sx={preferencesButtonSx}
             onClick={() => openCookiePreferences("banner")}
-            sx={{
-              p: 0,
-              px: 1,
-              py: 0.5,
-              minWidth: 0,
-              borderRadius: 1,
-              fontWeight: 700,
-              textTransform: "none",
-              bgcolor: "var(--color-amber-100)",
-              color: "var(--color-black)",
-              textDecoration: "underline",
-              textUnderlineOffset: "3px",
-              transition: "background-color 150ms ease",
-              "&:hover": {
-                bgcolor: "var(--color-light-yellow)",
-                textDecoration: "underline",
-              },
-            }}
           >
             Manage preferences
           </Button>
