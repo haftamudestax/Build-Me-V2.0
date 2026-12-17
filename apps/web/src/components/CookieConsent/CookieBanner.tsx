@@ -148,7 +148,7 @@ export function CookieBanner() {
           .
         </Typography>
 
-        {/* Row 3: Accept and Reject buttons */}
+        {/* Row 3: All three action buttons on one row */}
         <Box
           sx={{
             display: "flex",
@@ -176,34 +176,33 @@ export function CookieBanner() {
           >
             Accept all
           </Button>
-        </Box>
 
-        <Button
-          type="button"
-          variant="text"
-          onClick={() => openCookiePreferences("banner")}
-          sx={{
-            alignSelf: "flex-start",
-            p: 0,
-            px: 0.75,
-            py: 0.15,
-            minWidth: 0,
-            borderRadius: 1,
-            fontWeight: 700,
-            textTransform: "none",
-            bgcolor: "var(--color-amber-100)",
-            color: "var(--color-black)",
-            textDecoration: "underline",
-            textUnderlineOffset: "3px",
-            transition: "background-color 150ms ease",
-            "&:hover": {
-              bgcolor: "var(--color-light-yellow)",
+          <Button
+            type="button"
+            variant="text"
+            onClick={() => openCookiePreferences("banner")}
+            sx={{
+              p: 0,
+              px: 1,
+              py: 0.5,
+              minWidth: 0,
+              borderRadius: 1,
+              fontWeight: 700,
+              textTransform: "none",
+              bgcolor: "var(--color-amber-100)",
+              color: "var(--color-black)",
               textDecoration: "underline",
-            },
-          }}
-        >
-          Manage preferences
-        </Button>
+              textUnderlineOffset: "3px",
+              transition: "background-color 150ms ease",
+              "&:hover": {
+                bgcolor: "var(--color-light-yellow)",
+                textDecoration: "underline",
+              },
+            }}
+          >
+            Manage preferences
+          </Button>
+        </Box>
       </Box>
     </Box>
   );
