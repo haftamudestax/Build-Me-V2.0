@@ -7,21 +7,39 @@ import { POLICY_VERSION } from "./consentConfig";
 import { acceptAll, openCookiePreferences, rejectAll } from "./consentStore";
 import { useConsent } from "./useConsent";
 
-// Accept and Reject share one style on purpose: refusing must be as easy as
-// accepting.
-const choiceButtonSx = {
-  minWidth: 130,
-  flex: { xs: 1, sm: "initial" },
-  fontWeight: 800,
+const acceptButtonSx = {
   textTransform: "none",
+  fontWeight: 700,
+  borderRadius: 1.5,
+  px: 2.5,
+  py: 0.85,
+  bgcolor: "var(--color-light-yellow)",
   color: "var(--color-black)",
-  border: "2px solid var(--color-black)",
-  borderRadius: 1,
-  whiteSpace: "nowrap",
+  border: "1.5px solid var(--color-black)",
+  boxShadow: "0 2px 8px var(--color-amber-100)",
+  transition: "background-color 150ms ease, transform 150ms ease",
   "&:hover": {
-    border: "2px solid var(--color-black)",
-    bgcolor:
-      "color-mix(in srgb, var(--color-light-yellow) 30%, var(--color-white))",
+    bgcolor: "var(--color-dark-yellow)",
+    transform: "translateY(-1px)",
+  },
+  "&:active": {
+    transform: "translateY(0)",
+  },
+} as const;
+
+const rejectButtonSx = {
+  textTransform: "none",
+  fontWeight: 600,
+  borderRadius: 1.5,
+  px: 2.25,
+  py: 0.85,
+  bgcolor: "var(--color-white)",
+  color: "var(--color-black)",
+  borderColor: "var(--color-slate-300)",
+  transition: "background-color 150ms ease, border-color 150ms ease",
+  "&:hover": {
+    bgcolor: "var(--color-slate-50)",
+    borderColor: "var(--color-black)",
   },
 } as const;
 
@@ -62,10 +80,11 @@ export function CookieBanner() {
         overscrollBehavior: "contain",
 
         bgcolor: "var(--color-white)",
-        border: "1px solid rgba(0, 0, 0, 0.12)",
+        color: "var(--color-black)",
+        border: "1.5px solid var(--color-slate-200)",
         borderTop: "3px solid var(--color-light-yellow)",
         borderRadius: 2,
-        boxShadow: "0 -4px 24px rgba(0, 0, 0, 0.16)",
+        boxShadow: "0 -4px 24px var(--color-amber-50)",
 
         px: { xs: 2, sm: 3 },
         py: { xs: 2, sm: 2.5 },
@@ -87,6 +106,7 @@ export function CookieBanner() {
           sx={{
             fontWeight: 800,
             fontSize: { xs: "1rem", sm: "1.125rem" },
+            color: "var(--color-black)",
           }}
         >
           Your cookie choices
@@ -98,6 +118,7 @@ export function CookieBanner() {
           sx={{
             lineHeight: 1.6,
             overflowWrap: "break-word",
+            color: "var(--color-black)",
           }}
         >
           {reason === "policy_updated"
@@ -110,9 +131,16 @@ export function CookieBanner() {
             component={RouterLink}
             to="/cookie-policy"
             sx={{
-              color: "inherit",
+              color: "var(--color-black)",
+              bgcolor: "var(--color-amber-50)",
+              px: 0.5,
+              borderRadius: 0.5,
               fontWeight: 700,
               textDecoration: "underline",
+              textUnderlineOffset: "3px",
+              "&:hover": {
+                bgcolor: "var(--color-amber-100)",
+              },
             }}
           >
             Cookie Policy
@@ -133,7 +161,7 @@ export function CookieBanner() {
           <Button
             type="button"
             variant="outlined"
-            sx={choiceButtonSx}
+            sx={rejectButtonSx}
             onClick={() => rejectAll("banner")}
           >
             Reject all
@@ -141,36 +169,41 @@ export function CookieBanner() {
 
           <Button
             type="button"
-            variant="outlined"
-            sx={choiceButtonSx}
+            variant="contained"
+            disableElevation
+            sx={acceptButtonSx}
             onClick={() => acceptAll("banner")}
           >
             Accept all
           </Button>
         </Box>
 
-        {/* Row 4: Manage preferences */}
-        <Box>
-          <Button
-            type="button"
-            variant="text"
-            onClick={() => openCookiePreferences("banner")}
-            sx={{
-              p: 0,
-              minWidth: 0,
-              fontWeight: 700,
-              textTransform: "none",
-              color: "var(--color-black)",
+        <Button
+          type="button"
+          variant="text"
+          onClick={() => openCookiePreferences("banner")}
+          sx={{
+            alignSelf: "flex-start",
+            p: 0,
+            px: 0.75,
+            py: 0.15,
+            minWidth: 0,
+            borderRadius: 1,
+            fontWeight: 700,
+            textTransform: "none",
+            bgcolor: "var(--color-amber-100)",
+            color: "var(--color-black)",
+            textDecoration: "underline",
+            textUnderlineOffset: "3px",
+            transition: "background-color 150ms ease",
+            "&:hover": {
+              bgcolor: "var(--color-light-yellow)",
               textDecoration: "underline",
-              "&:hover": {
-                bgcolor: "transparent",
-                textDecoration: "underline",
-              },
-            }}
-          >
-            Manage preferences
-          </Button>
-        </Box>
+            },
+          }}
+        >
+          Manage preferences
+        </Button>
       </Box>
     </Box>
   );
