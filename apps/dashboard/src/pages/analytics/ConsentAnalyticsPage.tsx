@@ -91,6 +91,7 @@ const EVENT_NAMES = [
   "cookie_consent.rejected_all",
   "cookie_consent.preferences_saved",
   "cookie_consent.push_permission_changed",
+  "cookie_consent.push_preference_changed",
   "cookie_consent.policy_viewed",
 ] as const;
 
@@ -104,7 +105,7 @@ function describeMetadata(metadata: Record<string, unknown> | null): string {
   const parts = [
     "source",
     "analytics",
-    "push",
+    "enabled",
     "pushPermission",
     "reason",
     "policyVersion",

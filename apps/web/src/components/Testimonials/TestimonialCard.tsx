@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState } from "react";
 import { Avatar, Box, Chip, Rating, Typography } from "@mui/material";
 
 import { getInitials, type Testimonial } from "../../utils/testimonialsData";
@@ -6,8 +7,83 @@ interface TestimonialCardProps {
   testimonial: Testimonial;
 }
 
+const MAX_QUOTE_LINES = 3;
+
+function getCompleteSentences(text: string): string[] {
+  return (
+    text
+      .match(/[^.!?]+[.!?]+(?:["'”’)]*)/g)
+      ?.map((sentence) => sentence.trim()) ?? []
+  );
+}
+
 export function TestimonialCard({ testimonial }: TestimonialCardProps) {
   const { author, role, quote, serviceTypes = [], result } = testimonial;
+
+  const quoteContainerRef = useRef<HTMLDivElement>(null);
+  const measurementRef = useRef<HTMLParagraphElement>(null);
+
+  const [displayQuote, setDisplayQuote] = useState(quote);
+
+  useLayoutEffect(() => {
+    const container = quoteContainerRef.current;
+    const measurement = measurementRef.current;
+
+    if (!container || !measurement) return;
+
+    const sentences = getCompleteSentences(quote);
+
+    const updateQuote = () => {
+      const width = container.clientWidth;
+
+      if (!width || sentences.length === 0) {
+        setDisplayQuote(quote);
+        return;
+      }
+
+      measurement.style.width = `${width}px`;
+
+      const computedStyle = window.getComputedStyle(measurement);
+      const lineHeight = Number.parseFloat(computedStyle.lineHeight);
+
+      if (!Number.isFinite(lineHeight)) {
+        setDisplayQuote(quote);
+        return;
+      }
+
+      let completeQuote = "";
+
+      for (const sentence of sentences) {
+        const candidate = completeQuote
+          ? `${completeQuote} ${sentence}`
+          : sentence;
+
+        // Measure the text without quotation marks.
+        measurement.textContent = candidate;
+
+        const requiredHeight = measurement.scrollHeight;
+        const maximumHeight = lineHeight * MAX_QUOTE_LINES;
+
+        if (requiredHeight > maximumHeight + 1) {
+          break;
+        }
+
+        completeQuote = candidate;
+      }
+
+      // Display only complete sentences that fit within three lines.
+      setDisplayQuote((previous) =>
+        previous === completeQuote ? previous : completeQuote,
+      );
+    };
+
+    updateQuote();
+
+    const observer = new ResizeObserver(updateQuote);
+    observer.observe(container);
+
+    return () => observer.disconnect();
+  }, [quote]);
 
   return (
     <Box
@@ -80,6 +156,7 @@ export function TestimonialCard({ testimonial }: TestimonialCardProps) {
         </Box>
       </Box>
 
+      {/* Services */}
       <Box
         role="group"
         aria-label="Services"
@@ -119,6 +196,7 @@ export function TestimonialCard({ testimonial }: TestimonialCardProps) {
         ))}
       </Box>
 
+      {/* Rating */}
       <Box>
         <Rating
           value={5}
@@ -129,23 +207,54 @@ export function TestimonialCard({ testimonial }: TestimonialCardProps) {
         />
       </Box>
 
-      <Typography
-        component="blockquote"
-        variant="body2"
+      {/* Sentence-aware testimonial quote */}
+      <Box
+        ref={quoteContainerRef}
         sx={{
-          m: 0,
-          lineHeight: 1.7,
-          overflowWrap: "anywhere",
-          display: "-webkit-box",
-          WebkitLineClamp: 3,
-          WebkitBoxOrient: "vertical",
-          overflow: "hidden",
-          minHeight: "5.1em",
+          position: "relative",
+          width: "100%",
+          minWidth: 0,
         }}
       >
-        &ldquo;{quote}&rdquo;
-      </Typography>
+        <Typography
+          component="blockquote"
+          variant="body2"
+          aria-label={quote}
+          data-testid="testimonial-quote"
+          sx={{
+            m: 0,
+            lineHeight: 1.7,
+            overflowWrap: "anywhere",
+            minHeight: "5.1em",
+          }}
+        >
+          {displayQuote}
+        </Typography>
 
+        {/* Hidden text measurement element */}
+        <Typography
+          ref={measurementRef}
+          component="p"
+          variant="body2"
+          aria-hidden="true"
+          sx={{
+            position: "absolute",
+            top: 0,
+            left: "-100000px",
+            width: "100%",
+            height: "auto",
+            m: 0,
+            lineHeight: 1.7,
+            overflowWrap: "anywhere",
+            visibility: "hidden",
+            pointerEvents: "none",
+          }}
+        >
+          {quote}
+        </Typography>
+      </Box>
+
+      {/* Verified result */}
       {result && (
         <Box
           sx={{
@@ -179,6 +288,7 @@ export function TestimonialCard({ testimonial }: TestimonialCardProps) {
                 color: "var(--color-black)",
                 whiteSpace: "nowrap",
                 textOverflow: "ellipsis",
+                overflow: "hidden",
               }}
             >
               {result}

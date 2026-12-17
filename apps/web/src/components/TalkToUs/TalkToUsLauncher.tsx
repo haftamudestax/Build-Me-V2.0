@@ -245,9 +245,9 @@ export function TalkToUsLauncher() {
         aria-expanded={open}
         sx={{
           position: "fixed",
-          right: { xs: 16, md: 24 },
+          right: { xs: 0, md: 0 },
           bottom: { xs: 16, md: 24 },
-          zIndex: 1200,
+          zIndex: 1400,
           display: "flex",
           alignItems: "center",
           height: 56,

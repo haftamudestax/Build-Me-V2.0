@@ -15,7 +15,7 @@ import { X } from "lucide-react";
 
 import { OPEN_PUSH_DIALOG_EVENT } from "./consentConfig";
 import type { PushPermission } from "./consentModel";
-import { recordPushPermission } from "./consentStore";
+import { recordPushPermission, recordPushPreference } from "./consentStore";
 import {
   dialogActionsSx,
   dialogTitleSx,
@@ -81,6 +81,7 @@ export function PushNotificationDialog() {
       // "allow" in browser settings must not switch notifications back on.
       if (stored && browser !== "granted") {
         savePushPreference(false);
+        recordPushPreference(false, browser);
       }
 
       setWanted(stored && browser === "granted");
@@ -136,7 +137,7 @@ export function PushNotificationDialog() {
 
     setWanted(saved);
     setSaveFailed(!saved);
-    recordPushPermission(browser, saved);
+    recordPushPreference(saved, browser);
   }
 
   async function handleToggle(next: boolean): Promise<void> {
@@ -144,9 +145,13 @@ export function PushNotificationDialog() {
     setSaveFailed(false);
 
     if (!next) {
-      setWanted(false);
-      savePushPreference(false);
-      recordPushPermission(permission, false);
+      // Only a real change is logged.
+      if (wanted) {
+        setWanted(false);
+        savePushPreference(false);
+        recordPushPreference(false, permission);
+      }
+
       return;
     }
 
@@ -169,13 +174,13 @@ export function PushNotificationDialog() {
       const result = await requestPushPermission();
 
       setPermission(result);
+      recordPushPermission(result);
 
       if (result === "granted") {
         turnOn(result);
       } else {
         // "default" means the visitor closed the question without answering.
         setDismissed(result === "default");
-        recordPushPermission(result, false);
       }
     } finally {
       setAsking(false);

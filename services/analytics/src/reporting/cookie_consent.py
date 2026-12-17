@@ -72,7 +72,8 @@ async def get_cookie_consent_summary(
 
     try:
         async with get_connection() as connection:
-            # Each visitor counts once, by their latest decision in the period.
+            # Each visitor counts once, by their latest cookie decision in the
+            # period. Notifications are a separate choice, counted below.
             decisions = await connection.fetchrow(
                 """
                 WITH latest AS (
@@ -100,15 +101,38 @@ async def get_cookie_consent_summary(
                     )::int AS custom,
                     COUNT(*) FILTER (
                         WHERE meta->>'analytics' = 'true'
-                    )::int AS analytics_opt_in,
-                    COUNT(*) FILTER (
-                        WHERE meta->>'push' = 'true'
-                    )::int AS push_opt_in
+                    )::int AS analytics_opt_in
                 FROM latest
                 """,
                 start_time,
                 end_time,
                 list(DECISION_EVENTS),
+            )
+
+            # Each visitor counts once, by their latest notification
+            # preference in the period.
+            push = await connection.fetchrow(
+                """
+                WITH latest AS (
+                    SELECT DISTINCT ON (visitor_id)
+                        visitor_id,
+                        metadata::jsonb AS meta
+                    FROM events
+                    WHERE journey = 'cookie_consent'
+                      AND event_name = 'cookie_consent.push_preference_changed'
+                      AND timestamp >= $1
+                      AND timestamp < $2
+                    ORDER BY visitor_id, timestamp DESC
+                )
+                SELECT
+                    COUNT(*)::int AS push_responded,
+                    COUNT(*) FILTER (
+                        WHERE meta->>'enabled' = 'true'
+                    )::int AS push_opt_in
+                FROM latest
+                """,
+                start_time,
+                end_time,
             )
 
             activity = await connection.fetchrow(
@@ -136,7 +160,7 @@ async def get_cookie_consent_summary(
                 end_time,
             )
 
-        totals = {**dict(decisions), **dict(activity)}
+        totals = {**dict(decisions), **dict(push), **dict(activity)}
 
         return {
             "feature": "cookie_consent",

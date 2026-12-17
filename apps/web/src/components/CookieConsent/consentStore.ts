@@ -127,17 +127,25 @@ export function rejectAll(source: ConsentSource): ConsentRecord {
   return decide(REJECT_ALL, source, "reject_all");
 }
 
-/**
- * Logs the answer to the browser's notification question, or the visitor
- * turning notifications off. `push` is whether notifications are now on.
- */
-export function recordPushPermission(
-  permission: PushPermission,
-  push?: boolean,
-): void {
+/** The browser's answer to its own notification question. */
+export function recordPushPermission(permission: PushPermission): void {
   trackConsentEvent("cookie_consent.push_permission_changed", {
     pushPermission: permission,
-    ...(push === undefined ? {} : { push }),
+    policyVersion: POLICY_VERSION,
+  });
+}
+
+/**
+ * The visitor turned notifications on or off. `enabled` is the saved result,
+ * and `permission` is what the browser said at that moment.
+ */
+export function recordPushPreference(
+  enabled: boolean,
+  permission: PushPermission,
+): void {
+  trackConsentEvent("cookie_consent.push_preference_changed", {
+    enabled,
+    pushPermission: permission,
     policyVersion: POLICY_VERSION,
   });
 }

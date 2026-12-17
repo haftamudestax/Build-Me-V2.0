@@ -13,6 +13,7 @@ CookieConsentEventName = Literal[
     "cookie_consent.preferences_saved",
     "cookie_consent.push_permission_changed",
     "cookie_consent.policy_viewed",
+    "cookie_consent.push_preference_changed",
 ]
 
 CookieConsentEventType = Literal[

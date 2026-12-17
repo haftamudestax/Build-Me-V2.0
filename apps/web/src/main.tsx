@@ -132,6 +132,7 @@ const eventTypeByName: Record<string, AnalyticsEventType> = {
   "cookie_consent.preferences_saved": "click",
   "cookie_consent.push_permission_changed": "feature_use",
   "cookie_consent.policy_viewed": "view",
+  "cookie_consent.push_preference_changed": "feature_use",
 };
 
 // Event-name prefix -> feature. Anything not listed is "work_with_me".

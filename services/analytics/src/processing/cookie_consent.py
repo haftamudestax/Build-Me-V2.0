@@ -16,6 +16,7 @@ EXPECTED_EVENT_TYPES = {
     "cookie_consent.preferences_saved": "click",
     "cookie_consent.push_permission_changed": "feature_use",
     "cookie_consent.policy_viewed": "view",
+    "cookie_consent.push_preference_changed": "feature_use",
 }
 
 # Only these metadata keys are kept. Nothing personal is ever accepted: these
@@ -24,6 +25,7 @@ ALLOWED_METADATA_FIELDS = {
     "source",
     "analytics",
     "push",
+    "enabled",
     "pushPermission",
     "policyVersion",
     "reason",
@@ -127,6 +129,24 @@ def _sanitize_metadata(metadata: dict, event_name: str) -> dict:
             status_code=422,
             detail="A reject-all decision cannot switch a category on.",
         )
+        _validate_boolean(sanitized, "enabled")
+
+    if event_name == "cookie_consent.push_preference_changed":
+        if not isinstance(sanitized.get("enabled"), bool):
+            raise HTTPException(
+                status_code=422,
+                detail="A push preference event must say whether notifications are enabled.",
+            )
+
+        # Notifications can only be on when the browser allows them.
+        if sanitized["enabled"] and sanitized.get("pushPermission") not in (
+            None,
+            "granted",
+        ):
+            raise HTTPException(
+                status_code=422,
+                detail="Notifications cannot be enabled when the browser does not allow them.",
+            )
 
     return sanitized
 
