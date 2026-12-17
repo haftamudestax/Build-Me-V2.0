@@ -7,15 +7,15 @@ import { POLICY_VERSION } from "./consentConfig";
 import { acceptAll, openCookiePreferences, rejectAll } from "./consentStore";
 import { useConsent } from "./useConsent";
 
-// Accept and Reject share one style on purpose: refusing must be as easy as
-// accepting.
 const choiceButtonSx = {
-  minWidth: 130,
+  minWidth: { xs: 0, sm: 130 },
+  flex: { xs: 1, sm: "initial" },
   fontWeight: 800,
   textTransform: "none",
   color: "var(--color-black)",
   border: "2px solid var(--color-black)",
   borderRadius: 1,
+  whiteSpace: "nowrap",
   "&:hover": {
     border: "2px solid var(--color-black)",
     bgcolor:
@@ -27,7 +27,6 @@ export function CookieBanner() {
   const { reason, needsDecision } = useConsent();
   const reported = useRef(false);
 
-  // Count how often the banner is shown, once per page load.
   useEffect(() => {
     if (!needsDecision || !reason || reported.current) return;
 
@@ -46,37 +45,50 @@ export function CookieBanner() {
       aria-labelledby="cookie-banner-title"
       sx={{
         position: "fixed",
-        left: 0,
-        right: 0,
-        bottom: 0,
+        left: { xs: 1.5, sm: 2 },
+        right: { xs: 1.5, sm: 2 },
+        bottom: "max(12px, env(safe-area-inset-bottom))",
         zIndex: 1290,
+
+        width: "auto",
+        maxWidth: 1000,
+        mx: "auto",
+
+        maxHeight: { xs: "50dvh", sm: "40dvh" },
+        overflowY: "auto",
+        overscrollBehavior: "contain",
+
         bgcolor: "var(--color-white)",
+        border: "1px solid rgba(0, 0, 0, 0.12)",
         borderTop: "3px solid var(--color-light-yellow)",
-        boxShadow: "0 -8px 24px rgba(0, 0, 0, 0.18)",
+        borderRadius: 2,
+        boxShadow: "0 -4px 24px rgba(0, 0, 0, 0.16)",
+
         px: { xs: 2, sm: 3 },
-        py: 2,
+        py: { xs: 1.75, sm: 2 },
       }}
     >
       <Box
         sx={{
-          maxWidth: 1200,
-          mx: "auto",
           display: "flex",
           flexDirection: { xs: "column", md: "row" },
-          alignItems: { md: "center" },
-          gap: 2,
+          alignItems: { xs: "stretch", md: "center" },
+          gap: { xs: 1.5, sm: 2 },
         }}
       >
         <Box sx={{ flex: 1, minWidth: 0 }}>
           <Typography
             id="cookie-banner-title"
             component="h2"
-            sx={{ fontWeight: 800, fontSize: "1.0625rem" }}
+            sx={{
+              fontWeight: 800,
+              fontSize: { xs: "1rem", sm: "1.0625rem" },
+            }}
           >
             Your cookie choices
           </Typography>
 
-          <Typography variant="body2" sx={{ mt: 0.5, lineHeight: 1.6 }}>
+          <Typography variant="body2" sx={{ mt: 0.5, lineHeight: 1.55 }}>
             {reason === "policy_updated"
               ? "We have updated our cookie policy, so we are asking again. "
               : ""}
@@ -94,7 +106,15 @@ export function CookieBanner() {
           </Typography>
         </Box>
 
-        <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1.5 }}>
+        <Box
+          sx={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            gap: 1,
+            flexShrink: 0,
+          }}
+        >
           <Button
             type="button"
             variant="outlined"
@@ -118,6 +138,7 @@ export function CookieBanner() {
             variant="text"
             onClick={() => openCookiePreferences("banner")}
             sx={{
+              flex: { xs: "1 0 100%", sm: "initial" },
               fontWeight: 700,
               textTransform: "none",
               color: "var(--color-black)",
