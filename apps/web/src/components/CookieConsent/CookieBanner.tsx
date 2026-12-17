@@ -7,8 +7,10 @@ import { POLICY_VERSION } from "./consentConfig";
 import { acceptAll, openCookiePreferences, rejectAll } from "./consentStore";
 import { useConsent } from "./useConsent";
 
+// Accept and Reject share one style on purpose: refusing must be as easy as
+// accepting.
 const choiceButtonSx = {
-  minWidth: { xs: 0, sm: 130 },
+  minWidth: 130,
   flex: { xs: 1, sm: "initial" },
   fontWeight: 800,
   textTransform: "none",
@@ -27,6 +29,7 @@ export function CookieBanner() {
   const { reason, needsDecision } = useConsent();
   const reported = useRef(false);
 
+  // Count how often the banner is shown, once per page load.
   useEffect(() => {
     if (!needsDecision || !reason || reported.current) return;
 
@@ -51,10 +54,10 @@ export function CookieBanner() {
         zIndex: 1290,
 
         width: "auto",
-        maxWidth: 1000,
+        maxWidth: 850,
         mx: "auto",
 
-        maxHeight: { xs: "50dvh", sm: "40dvh" },
+        maxHeight: { xs: "55dvh", sm: "45dvh" },
         overflowY: "auto",
         overscrollBehavior: "contain",
 
@@ -65,54 +68,66 @@ export function CookieBanner() {
         boxShadow: "0 -4px 24px rgba(0, 0, 0, 0.16)",
 
         px: { xs: 2, sm: 3 },
-        py: { xs: 1.75, sm: 2 },
+        py: { xs: 2, sm: 2.5 },
       }}
     >
+      {/* All content is arranged vertically in separate rows. */}
       <Box
         sx={{
           display: "flex",
-          flexDirection: { xs: "column", md: "row" },
-          alignItems: { xs: "stretch", md: "center" },
-          gap: { xs: 1.5, sm: 2 },
+          flexDirection: "column",
+          alignItems: "stretch",
+          gap: 2,
         }}
       >
-        <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography
-            id="cookie-banner-title"
-            component="h2"
+        {/* Row 1: Heading */}
+        <Typography
+          id="cookie-banner-title"
+          component="h2"
+          sx={{
+            fontWeight: 800,
+            fontSize: { xs: "1rem", sm: "1.125rem" },
+          }}
+        >
+          Your cookie choices
+        </Typography>
+
+        {/* Row 2: Description */}
+        <Typography
+          variant="body2"
+          sx={{
+            lineHeight: 1.6,
+            overflowWrap: "break-word",
+          }}
+        >
+          {reason === "policy_updated"
+            ? "We have updated our cookie policy, so we are asking again. "
+            : ""}
+          We use cookies to keep this site working. With your permission we also
+          use them to understand how it is used and to send notifications. Read
+          our{" "}
+          <Link
+            component={RouterLink}
+            to="/cookie-policy"
             sx={{
-              fontWeight: 800,
-              fontSize: { xs: "1rem", sm: "1.0625rem" },
+              color: "inherit",
+              fontWeight: 700,
+              textDecoration: "underline",
             }}
           >
-            Your cookie choices
-          </Typography>
+            Cookie Policy
+          </Link>
+          .
+        </Typography>
 
-          <Typography variant="body2" sx={{ mt: 0.5, lineHeight: 1.55 }}>
-            {reason === "policy_updated"
-              ? "We have updated our cookie policy, so we are asking again. "
-              : ""}
-            We use cookies to keep this site working. With your permission we
-            also use them to understand how it is used and to send
-            notifications. Read our{" "}
-            <Link
-              component={RouterLink}
-              to="/cookie-policy"
-              sx={{ color: "inherit", fontWeight: 700 }}
-            >
-              Cookie Policy
-            </Link>
-            .
-          </Typography>
-        </Box>
-
+        {/* Row 3: Accept and Reject buttons */}
         <Box
           sx={{
             display: "flex",
+            flexDirection: "row",
             flexWrap: "wrap",
+            gap: 1.5,
             alignItems: "center",
-            gap: 1,
-            flexShrink: 0,
           }}
         >
           <Button
@@ -132,17 +147,25 @@ export function CookieBanner() {
           >
             Accept all
           </Button>
+        </Box>
 
+        {/* Row 4: Manage preferences */}
+        <Box>
           <Button
             type="button"
             variant="text"
             onClick={() => openCookiePreferences("banner")}
             sx={{
-              flex: { xs: "1 0 100%", sm: "initial" },
+              p: 0,
+              minWidth: 0,
               fontWeight: 700,
               textTransform: "none",
               color: "var(--color-black)",
               textDecoration: "underline",
+              "&:hover": {
+                bgcolor: "transparent",
+                textDecoration: "underline",
+              },
             }}
           >
             Manage preferences
