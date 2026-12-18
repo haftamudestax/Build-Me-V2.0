@@ -2,8 +2,9 @@ import { Link as RouterLink, Outlet, useLocation } from "react-router-dom";
 import { Box, Tab, Tabs } from "@mui/material";
 
 import { BRAND, SURFACE } from "../../theme/dashboardTheme";
-import { activeAnalyticsTab, ANALYTICS_PATH } from "./analyticsTabs";
 import { EVENTS_PATH } from "../events/eventPaths";
+import { ANALYTICS_PATH, activeAnalyticsTab } from "./analyticsTabs";
+import { PRODUCTS_PATH } from "./products/productPaths";
 
 export function AnalyticsLayout() {
   const { pathname } = useLocation();
@@ -15,13 +16,12 @@ export function AnalyticsLayout() {
         value={active}
         role="navigation"
         aria-label="Analytics sections"
+        variant="scrollable"
+        scrollButtons="auto"
         sx={{
           mb: 3,
           borderBottom: `1px solid ${SURFACE.border}`,
-          "& .MuiTabs-indicator": {
-            height: 3,
-            backgroundColor: BRAND.black,
-          },
+          "& .MuiTabs-indicator": { height: 3, backgroundColor: BRAND.black },
           "& .MuiTab-root": {
             textTransform: "none",
             fontWeight: 700,
@@ -41,6 +41,13 @@ export function AnalyticsLayout() {
           value="analytics"
           label="Analytics"
           aria-current={active === "analytics" ? "page" : undefined}
+        />
+        <Tab
+          component={RouterLink}
+          to={PRODUCTS_PATH}
+          value="products"
+          label="Products"
+          aria-current={active === "products" ? "page" : undefined}
         />
         <Tab
           component={RouterLink}

@@ -1,6 +1,7 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link as RouterLink } from "react-router-dom";
-import { Box, Button, Link, Typography } from "@mui/material";
+import { Box, Button, IconButton, Link, Typography } from "@mui/material";
+import CloseIcon from "@mui/icons-material/Close";
 
 import { trackConsentEvent } from "./consentAnalytics";
 import { POLICY_VERSION } from "./consentConfig";
@@ -69,20 +70,22 @@ const preferencesButtonSx = {
 
 export function CookieBanner() {
   const { reason, needsDecision } = useConsent();
+  const [dismissed, setDismissed] = useState(false);
   const reported = useRef(false);
 
   // Count how often the banner is shown, once per page load.
   useEffect(() => {
-    if (!needsDecision || !reason || reported.current) return;
+    if (!needsDecision || !reason || dismissed || reported.current) return;
 
     reported.current = true;
     trackConsentEvent("cookie_consent.banner_shown", {
       reason,
       policyVersion: POLICY_VERSION,
     });
-  }, [needsDecision, reason]);
+  }, [needsDecision, reason, dismissed]);
 
-  if (!needsDecision) return null;
+  // Closing the banner does not accept or reject cookies.
+  if (!needsDecision || dismissed) return null;
 
   return (
     <Box
@@ -114,7 +117,6 @@ export function CookieBanner() {
         py: { xs: 2, sm: 2.5 },
       }}
     >
-      {/* All content is arranged vertically in separate rows. */}
       <Box
         sx={{
           display: "flex",
@@ -123,17 +125,47 @@ export function CookieBanner() {
           gap: 2,
         }}
       >
-        <Typography
-          id="cookie-banner-title"
-          component="h2"
+        {/* Banner heading and close button */}
+        <Box
           sx={{
-            fontWeight: 800,
-            fontSize: { xs: "1rem", sm: "1.125rem" },
-            color: "var(--color-black)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 2,
           }}
         >
-          Your cookie choices
-        </Typography>
+          <Typography
+            id="cookie-banner-title"
+            component="h2"
+            sx={{
+              fontWeight: 800,
+              fontSize: { xs: "1rem", sm: "1.125rem" },
+              color: "var(--color-black)",
+            }}
+          >
+            Your cookie choices
+          </Typography>
+
+          <IconButton
+            type="button"
+            aria-label="Close cookie banner"
+            title="Close cookie banner"
+            onClick={() => setDismissed(true)}
+            size="small"
+            sx={{
+              color: "var(--color-black)",
+              border: "1px solid var(--color-slate-200)",
+              borderRadius: 1.5,
+              flexShrink: 0,
+              "&:hover": {
+                bgcolor: "var(--color-amber-100)",
+                borderColor: "var(--color-dark-yellow)",
+              },
+            }}
+          >
+            <CloseIcon fontSize="small" />
+          </IconButton>
+        </Box>
 
         <Typography
           variant="body2"
@@ -169,6 +201,7 @@ export function CookieBanner() {
           </Link>
           .
         </Typography>
+
         <Box
           sx={{
             display: "flex",

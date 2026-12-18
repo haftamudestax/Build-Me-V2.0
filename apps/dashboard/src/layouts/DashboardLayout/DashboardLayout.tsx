@@ -23,7 +23,6 @@ import DashboardOutlinedIcon from "@mui/icons-material/DashboardOutlined";
 import InsightsOutlinedIcon from "@mui/icons-material/InsightsOutlined";
 import LogoutIcon from "@mui/icons-material/Logout";
 import MenuIcon from "@mui/icons-material/Menu";
-import PeopleOutlinedIcon from "@mui/icons-material/PeopleOutlined";
 import TrackChangesIcon from "@mui/icons-material/TrackChanges";
 
 import { useAuth } from "../../hooks/useAuth/useAuth";
@@ -83,12 +82,12 @@ const NAV_ITEMS: readonly NavItem[] = [
     icon: <InsightsOutlinedIcon />,
     roles: ADMIN_ROLES,
   },
-  {
-    to: "/dashboard/users",
-    label: "Admin Management",
-    icon: <PeopleOutlinedIcon />,
-    roles: ADMIN_ROLES,
-  },
+  // {
+  //   to: "/dashboard/users",
+  //   label: "Admin Management",
+  //   icon: <PeopleOutlinedIcon />,
+  //   roles: ADMIN_ROLES,
+  // },
 ];
 
 function Sidebar({ items, onClose }: SidebarProps) {

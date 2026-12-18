@@ -35,6 +35,9 @@ import { FeedbackPage } from "../pages/feedback/FeedbackPage";
 import { LeadsPage } from "../pages/leads/LeadsPage";
 import { UsersPage } from "../pages/users/UsersPage";
 import { ConsentAnalyticsPage } from "../pages/analytics/ConsentAnalyticsPage";
+import { ProductDetailPage } from "../pages/analytics/products/ProductDetailPage";
+import { ProductsPage } from "../pages/analytics/products/ProductsPage";
+import { PRODUCTS_PATH } from "../pages/analytics/products/productPaths";
 
 function LoginPage() {
   return <LoginForm />;
@@ -105,6 +108,12 @@ export default function AppRoutes() {
               <Route
                 path={`${EVENTS_PATH}/:feature`}
                 element={<FeatureEventsPage />}
+              />
+
+              <Route path={PRODUCTS_PATH} element={<ProductsPage />} />
+              <Route
+                path={`${PRODUCTS_PATH}/:product`}
+                element={<ProductDetailPage />}
               />
 
               <Route

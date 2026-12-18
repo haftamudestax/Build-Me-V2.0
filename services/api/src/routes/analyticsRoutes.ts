@@ -31,6 +31,8 @@ const allowedEndpoints = {
   cookieConsentSummary: "/api/analytics/cookie-consent/summary",
   cookieConsentBreakdown: "/api/analytics/cookie-consent/breakdown",
   cookieConsentEvents: "/api/analytics/cookie-consent/events",
+  productSummary: "/api/analytics/product/summary",
+  productDetail: "/api/analytics/product/detail",
 } as const;
 
 type EndpointKey = keyof typeof allowedEndpoints;
@@ -59,6 +61,8 @@ const allowedQueryParams: Record<EndpointKey, string[]> = {
   cookieConsentSummary: ["days"],
   cookieConsentBreakdown: ["days"],
   cookieConsentEvents: ["limit", "offset", "event_name"],
+  productSummary: ["days"],
+  productDetail: ["days", "product"],
 };
 
 async function proxyAnalytics(
@@ -208,6 +212,13 @@ router.get("/cookie-consent/breakdown", (req, res) =>
 
 router.get("/cookie-consent/events", (req, res) =>
   proxyAnalytics(req, res, "cookieConsentEvents"),
+);
+router.get("/products/summary", (req, res) =>
+  proxyAnalytics(req, res, "productSummary"),
+);
+
+router.get("/products/detail", (req, res) =>
+  proxyAnalytics(req, res, "productDetail"),
 );
 
 export default router;

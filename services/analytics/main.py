@@ -31,6 +31,7 @@ from src.reporting.ownership_learning_circle import (
 from src.reporting.talk_to_us import router as talk_to_us_reporting_router
 from src.reporting.feedback import router as feedback_reporting_router
 from src.reporting.cookie_consent import router as cookie_consent_reporting_router
+from src.reporting.product_analytics import router as product_analytics_router
 
 load_dotenv()
 
@@ -80,6 +81,7 @@ app.include_router(ownership_learning_circle_analytics_router)
 app.include_router(talk_to_us_reporting_router)
 app.include_router(feedback_reporting_router)
 app.include_router(cookie_consent_reporting_router)
+app.include_router(product_analytics_router)
 app.include_router(visitors_router)
 
 
