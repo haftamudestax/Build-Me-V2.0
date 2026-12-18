@@ -33,6 +33,13 @@ const adminProfile = {
 
 const navigation = 'nav[aria-label="Dashboard navigation"]';
 
+const adminNavigationItems = [
+  { path: "/dashboard/leads", label: "Leads" },
+  { path: "/dashboard/bookings", label: "Bookings" },
+  { path: "/dashboard/feedback", label: "Feedbacks" },
+  { path: "/dashboard/analytics", label: "Analytics" },
+];
+
 function getSupabaseStorageKey(): string {
   const supabaseUrl = Cypress.env("supabaseUrl") as string | undefined;
 
@@ -110,11 +117,13 @@ describe("Admin dashboard layout", () => {
     cy.get("main#dashboard-content").should("be.visible");
   });
 
-  it("shows the Admin Management navigation link for an admin", () => {
-    cy.get(`${navigation} a[href="/dashboard/users"]`)
-      .filter(":visible")
-      .should("have.length", 1)
-      .and("contain.text", "Admin Management");
+  it("shows the admin navigation links for an admin", () => {
+    adminNavigationItems.forEach(({ path, label }) => {
+      cy.get(`${navigation} a[href="${path}"]`)
+        .filter(":visible")
+        .should("have.length", 1)
+        .and("contain.text", label);
+    });
   });
 
   it("displays the authenticated user's email and role", () => {
@@ -122,13 +131,13 @@ describe("Admin dashboard layout", () => {
     cy.contains("admin").should("be.visible");
   });
 
-  it("navigates to the Admin Management page", () => {
-    cy.get(`${navigation} a[href="/dashboard/users"]`)
+  it("navigates to the Analytics page", () => {
+    cy.get(`${navigation} a[href="/dashboard/analytics"]`)
       .filter(":visible")
       .should("have.length", 1)
       .click();
 
-    cy.location("pathname").should("eq", "/dashboard/users");
+    cy.location("pathname").should("eq", "/dashboard/analytics");
     cy.get("main#dashboard-content").should("be.visible");
   });
 
