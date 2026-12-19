@@ -1,3 +1,4 @@
+
 const adminBaseUrl =
   (Cypress.env("adminBaseUrl") as string | undefined) ??
   "http://localhost:5174";
@@ -29,6 +30,15 @@ const adminProfile = {
   email: adminUser.email,
   role: "admin",
 };
+
+const navigation = 'nav[aria-label="Dashboard navigation"]';
+
+const adminNavigationItems = [
+  { path: "/dashboard/leads", label: "Leads" },
+  { path: "/dashboard/bookings", label: "Bookings" },
+  { path: "/dashboard/feedback", label: "Feedbacks" },
+  { path: "/dashboard/analytics", label: "Analytics" },
+];
 
 function getSupabaseStorageKey(): string {
   const supabaseUrl = Cypress.env("supabaseUrl") as string | undefined;
@@ -86,21 +96,34 @@ describe("Admin dashboard layout", () => {
   });
 
   it("renders the dashboard layout", () => {
-    cy.contains("Build Me Admin").should("be.visible");
-    cy.contains("Overview").should("be.visible");
-    cy.contains("Dashboard").should("be.visible");
-    cy.contains("Welcome to your Build Me dashboard.").should("be.visible");
+    cy.get(navigation).filter(":visible").should("exist");
+
+    cy.get("main#dashboard-content").should("be.visible");
+
+    cy.get(`${navigation} a[href="/dashboard"]`)
+      .filter(":visible")
+      .should("have.length", 1)
+      .and("contain.text", "Overview");
   });
 
   it("shows the Overview navigation link", () => {
-    cy.contains("Overview").should("be.visible").click();
+    cy.get(`${navigation} a[href="/dashboard"]`)
+      .filter(":visible")
+      .should("have.length", 1)
+      .and("contain.text", "Overview")
+      .click();
 
     cy.location("pathname").should("eq", "/dashboard");
-    cy.contains("Welcome to your Build Me dashboard.").should("be.visible");
+    cy.get("main#dashboard-content").should("be.visible");
   });
 
-  it("shows the Users navigation link for an admin", () => {
-    cy.contains("Users").should("be.visible");
+  it("shows the admin navigation links for an admin", () => {
+    adminNavigationItems.forEach(({ path, label }) => {
+      cy.get(`${navigation} a[href="${path}"]`)
+        .filter(":visible")
+        .should("have.length", 1)
+        .and("contain.text", label);
+    });
   });
 
   it("displays the authenticated user's email and role", () => {
@@ -108,11 +131,14 @@ describe("Admin dashboard layout", () => {
     cy.contains("admin").should("be.visible");
   });
 
-  it("navigates to the Users page", () => {
-    cy.contains("Users").should("be.visible").click();
+  it("navigates to the Analytics page", () => {
+    cy.get(`${navigation} a[href="/dashboard/analytics"]`)
+      .filter(":visible")
+      .should("have.length", 1)
+      .click();
 
-    cy.location("pathname").should("eq", "/dashboard/users");
-    cy.contains("User management").should("be.visible");
+    cy.location("pathname").should("eq", "/dashboard/analytics");
+    cy.get("main#dashboard-content").should("be.visible");
   });
 
   it("signs out and redirects to the login page", () => {
@@ -127,4 +153,5 @@ describe("Admin dashboard layout", () => {
     cy.location("pathname").should("eq", "/login");
   });
 });
+
 export {};

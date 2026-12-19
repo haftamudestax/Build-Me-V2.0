@@ -3,8 +3,11 @@ import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
+  base: command === "build" ? "/admin" : "/",
+
   plugins: [react(), tailwindcss()],
+
   server: {
     proxy: {
       "/api": {
@@ -13,6 +16,7 @@ export default defineConfig({
       },
     },
   },
+
   test: {
     environment: "jsdom",
     globals: true,
@@ -20,4 +24,4 @@ export default defineConfig({
     clearMocks: true,
     restoreMocks: true,
   },
-});
+}));

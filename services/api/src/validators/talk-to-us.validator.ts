@@ -4,6 +4,12 @@ export const TALK_TO_US_EMAIL_MAX_LENGTH = 254;
 export const TALK_TO_US_MESSAGE_MIN_LENGTH = 10;
 export const TALK_TO_US_MESSAGE_MAX_LENGTH = 1000;
 export const TALK_TO_US_SOURCE_MAX_LENGTH = 50;
+export const TALK_TO_US_SUBJECT_MIN_LENGTH = 3;
+export const TALK_TO_US_SUBJECT_MAX_LENGTH = 150;
+
+export const TALK_TO_US_SENDER_TYPES = ["individual", "business"] as const;
+
+export type TalkToUsSenderType = (typeof TALK_TO_US_SENDER_TYPES)[number];
 
 export interface CreateTalkToUsMessageInput {
   visitorId: string;
@@ -12,6 +18,8 @@ export interface CreateTalkToUsMessageInput {
   name: string;
   email: string;
   message: string;
+  subject?: string;
+  senderType?: TalkToUsSenderType;
   source: string;
 }
 
@@ -192,6 +200,48 @@ export function validateCreateTalkToUsMessage(
       error: messageResult.error,
     };
   }
+    const subjectResult = readOptionalString(
+    body,
+    "subject",
+    TALK_TO_US_SUBJECT_MAX_LENGTH,
+  );
+
+  if ("error" in subjectResult) {
+    return {
+      valid: false,
+      error: subjectResult.error,
+    };
+  }
+
+  if (
+    subjectResult.value !== undefined &&
+    subjectResult.value.length < TALK_TO_US_SUBJECT_MIN_LENGTH
+  ) {
+    return {
+      valid: false,
+      error: `Subject must be at least ${TALK_TO_US_SUBJECT_MIN_LENGTH} characters.`,
+    };
+  }
+
+  let senderType: TalkToUsSenderType | undefined;
+
+  if (
+    body.senderType !== undefined &&
+    body.senderType !== null &&
+    body.senderType !== ""
+  ) {
+    if (
+      typeof body.senderType !== "string" ||
+      !(TALK_TO_US_SENDER_TYPES as readonly string[]).includes(body.senderType)
+    ) {
+      return {
+        valid: false,
+        error: "senderType must be individual or business.",
+      };
+    }
+
+    senderType = body.senderType as TalkToUsSenderType;
+  }
 
   const sourceResult = readOptionalString(
     body,
@@ -227,6 +277,8 @@ export function validateCreateTalkToUsMessage(
       name: nameResult.value,
       email: emailResult.value,
       message: messageResult.value,
+      ...(subjectResult.value ? { subject: subjectResult.value } : {}),
+      ...(senderType ? { senderType } : {}),
       source: sourceResult.value ?? "website",
     },
   };

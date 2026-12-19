@@ -2,7 +2,6 @@ import logging
 import os
 from contextlib import asynccontextmanager
 from fastapi.middleware.cors import CORSMiddleware
-from src.config.cors import ALLOWED_ORIGINS
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
@@ -28,6 +27,12 @@ from src.reporting.ownership_learning_circle import (
     router as ownership_learning_circle_analytics_router,
 )
 
+from src.reporting.talk_to_us import router as talk_to_us_reporting_router
+from src.reporting.feedback import router as feedback_reporting_router
+from src.reporting.cookie_consent import router as cookie_consent_reporting_router
+from src.reporting.product_analytics import router as product_analytics_router
+from src.config.cors import ALLOWED_ORIGIN_REGEX, ALLOWED_ORIGINS
+
 load_dotenv()
 
 logging.basicConfig(
@@ -52,7 +57,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="Build Me Analytics API",
-    description="Navbar event tracking and reporting service.",
+    description="Event tracking and reporting service.",
     version="1.0.0",
     lifespan=lifespan,
 )
@@ -60,6 +65,7 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
+    allow_origin_regex=ALLOWED_ORIGIN_REGEX,
     allow_credentials=False,
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["Content-Type", "X-Admin-Token"],
@@ -73,6 +79,10 @@ app.include_router(mentor_me_reporting_router)
 app.include_router(coffee_with_me_reporting_router)
 app.include_router(ownership_audit_reporting_router)
 app.include_router(ownership_learning_circle_analytics_router)
+app.include_router(talk_to_us_reporting_router)
+app.include_router(feedback_reporting_router)
+app.include_router(cookie_consent_reporting_router)
+app.include_router(product_analytics_router)
 app.include_router(visitors_router)
 
 

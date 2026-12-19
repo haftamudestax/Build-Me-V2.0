@@ -50,14 +50,15 @@ export const talkToUsMessages = pgTable(
     message: text("message").notNull(),
 
     source: varchar("source", { length: 50 }).notNull().default("website"),
+    subject: varchar("subject", { length: 150 }),
 
-    /** Your follow-up state for this message. */
+    senderType: varchar("sender_type", { length: 20 }),
+
     status: varchar("status", { length: 20 })
       .$type<TalkToUsStatus>()
       .notNull()
       .default("submitted"),
 
-    /** Whether the notification email to the owner went out. */
     emailStatus: varchar("email_status", { length: 20 })
       .$type<TalkToUsEmailStatus>()
       .notNull()

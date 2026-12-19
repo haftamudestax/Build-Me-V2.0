@@ -14,7 +14,7 @@ export function ReviewSummary({
   summary,
   categories = summary.categories || DEFAULT_CATEGORIES,
 }: ReviewSummaryProps) {
-  const { average, displayReviewText } = summary;
+  const { average, displayReviewText, displayCustomerText } = summary;
 
   return (
     <Box
@@ -79,10 +79,12 @@ export function ReviewSummary({
         </Typography>
 
         <Rating
-          value={5}
+          value={average}
+          precision={0.1}
+          max={5}
           readOnly
           size="medium"
-          getLabelText={() => "5 out of 5 stars"}
+          getLabelText={(value) => `${value.toFixed(1)} out of 5 stars`}
           sx={{ my: 0.5, color: "#F59E0B" }}
         />
 
@@ -101,6 +103,14 @@ export function ReviewSummary({
           data-testid="review-count"
         >
           {displayReviewText ?? "0.0 Reviews"}
+        </Typography>
+        <Typography
+          component="span"
+          variant="body2"
+          sx={{ fontWeight: 700, mt: 0.5 }}
+          data-testid="review-count"
+        >
+          {displayCustomerText}
         </Typography>
       </Box>
 

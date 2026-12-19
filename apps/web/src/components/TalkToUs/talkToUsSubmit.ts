@@ -1,4 +1,5 @@
 import { getTalkToUsConfig } from "./talkToUsConfig";
+import type { SenderType } from "./talkToUsValidation";
 
 const REQUEST_TIMEOUT_MS = 15_000;
 
@@ -7,6 +8,15 @@ export type TalkToUsErrorCode =
   | "network"
   | "timeout"
   | "rejected";
+
+export interface TalkToUsSubmission {
+  name: string;
+  email: string;
+  message: string;
+  subject?: string;
+  senderType?: SenderType;
+  idempotencyKey: string;
+}
 
 export class TalkToUsSubmitError extends Error {
   readonly code: TalkToUsErrorCode;
@@ -58,11 +68,7 @@ function serverMessage(body: Record<string, unknown>): string | null {
   return null;
 }
 
-/**
- * The single place that sends a Talk To Us message. If your referral or Work
- * With Me flows already have a shared request helper (base URL, visitor
- * session), call it from here instead of fetch.
- */
+
 export async function submitTalkToUsMessage(
   input: TalkToUsSubmission,
 ): Promise<TalkToUsReceipt> {
@@ -86,10 +92,13 @@ export async function submitTalkToUsMessage(
         "Idempotency-Key": input.idempotencyKey,
       },
       body: JSON.stringify({
+        idempotencyKey: input.idempotencyKey,
         name: input.name,
         email: input.email,
         message: input.message,
         source: "website",
+        ...(input.subject ? { subject: input.subject } : {}),
+        ...(input.senderType ? { senderType: input.senderType } : {}),
       }),
       signal: controller.signal,
     });

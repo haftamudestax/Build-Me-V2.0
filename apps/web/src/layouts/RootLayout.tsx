@@ -5,6 +5,9 @@ import { GetQuickWinsModal } from "../components/GetQuickWins/GetQuickWinsModal"
 import { Footer } from "../components/Footer";
 import { featureFlags } from "../config/featureFlags";
 import { GiveFeedbackButton } from "../components/Feedback/GiveFeedbackButton";
+import { TalkToUsLauncher } from "../components/TalkToUs";
+import { CookieConsent } from "../components/CookieConsent";
+import { FloatingPushNotificationButton } from "../components/CookieConsent/FloatingPushNotificationButton";
 
 export default function RootLayout() {
   return (
@@ -17,8 +20,11 @@ export default function RootLayout() {
       <WorkWithMeModal />
       <GetQuickWinsModal />
 
-      {featureFlags.footer && <GiveFeedbackButton />}
+      {!featureFlags.footer && <GiveFeedbackButton />}
       {!featureFlags.footer && <Footer />}
+      <TalkToUsLauncher />
+      <CookieConsent />
+      <FloatingPushNotificationButton />
     </>
   );
 }

@@ -13,7 +13,8 @@
     "api:test:integration": "pnpm --filter @build-me/api-tests test:integration",
     "analytics:test": "uv run --directory services/analytics pytest ../../tests/analytics/ -v",
     "db:generate": "pnpm --filter @build-me/database db:generate",
-    "db:migrate": "pnpm --filter @build-me/database db:migrate"
+    "db:migrate": "pnpm --filter @build-me/database db:migrate",
+    "build:vercel": "pnpm --filter @build-me/web build && pnpm --filter @build-me/admin build && node scripts/assemble-vercel.mjs"
   },
   "packageManager": "pnpm@10.25.0",
   "engines": {
@@ -47,9 +48,11 @@
       "follow-redirects": "1.16.2",
        "qs": "6.17.0",
       "esbuild": "0.28.1",
-      "minimatch": "11.0.1",
       "vitest": "4.1.12",
-      "@vitest/mocker": "4.1.12"
+      "@vitest/mocker": "4.1.12",
+      "cross-spawn": "^7.1.0",
+      "minimatch": "^11.0.8",
+      "ws": "^8.23.0"
     }
   },
   "devDependencies": {
