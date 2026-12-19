@@ -2,7 +2,6 @@ import logging
 import os
 from contextlib import asynccontextmanager
 from fastapi.middleware.cors import CORSMiddleware
-from src.config.cors import ALLOWED_ORIGINS
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
@@ -32,6 +31,7 @@ from src.reporting.talk_to_us import router as talk_to_us_reporting_router
 from src.reporting.feedback import router as feedback_reporting_router
 from src.reporting.cookie_consent import router as cookie_consent_reporting_router
 from src.reporting.product_analytics import router as product_analytics_router
+from src.config.cors import ALLOWED_ORIGIN_REGEX, ALLOWED_ORIGINS
 
 load_dotenv()
 
@@ -65,6 +65,7 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
+    allow_origin_regex=ALLOWED_ORIGIN_REGEX,
     allow_credentials=False,
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["Content-Type", "X-Admin-Token"],
